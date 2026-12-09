@@ -206,8 +206,8 @@ RUN cd /opt/dsh-seed/profiles/web \
     && grep -Fq '@zoytown/dsh-token@0.1.3' /opt/dsh-seed/plugin-inventory.txt \
     && grep -Fq 'dsh-token-session-format-v3-compat-v1' node_modules/@zoytown/dsh-token/lib/index.js \
     && grep -Fq 'dsh-better-sidebar@0.26.1' /opt/dsh-seed/plugin-inventory.txt \
-    && grep -Fq 'dsh-context@0.82.2' /opt/dsh-seed/plugin-inventory.txt \
-    && grep -Fq 'dsh-favicon-status@0.1.0-rc.8' /opt/dsh-seed/plugin-inventory.txt \
+    && grep -Fq 'dsh-context@0.92.0' /opt/dsh-seed/plugin-inventory.txt \
+    && grep -Fq 'dsh-favicon-status@0.1.0-rc.9' /opt/dsh-seed/plugin-inventory.txt \
     && grep -Fq 'dsh-follow-up-suggestions@link:' /opt/dsh-seed/plugin-inventory.txt \
     && dsh --profile web --dump-config | grep -Fq 'name: dsh-follow-up-suggestions' \
     && grep -Fq 'dsh-loop-detector@1.0.0' /opt/dsh-seed/plugin-inventory.txt \
@@ -220,7 +220,7 @@ RUN cd /opt/dsh-seed/profiles/web \
     && dsh --profile web --dump-config | grep -Fq 'defaultProvider: whisper-lan' \
     && dsh --profile web --dump-config | grep -Fq '@deepseek-ai/dsh-experimental-client-ui-voice-input' \
     && dsh --profile web --dump-config | grep -Fq 'maxDurationSeconds: 300' \
-    && grep -Fq 'dsh-ui-appearance@0.1.28' /opt/dsh-seed/plugin-inventory.txt \
+    && grep -Fq 'dsh-ui-appearance@0.1.32' /opt/dsh-seed/plugin-inventory.txt \
     && mkdir -p /data \
     && ln -s /opt/dsh-local-speech /data/dsh-local-speech \
     && ln -s /opt/dsh-speech-whisper /data/dsh-speech-whisper \

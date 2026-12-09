@@ -4,9 +4,11 @@
 # argument deliberately when rebuilding against a newer base. Harness
 # 0.2.2-rc.1 is the first release that declares `engines.node >= 24.9.0`, so the
 # base moves from the Node 22 image to `node:24.22.2-bookworm` (multi-arch index
-# digest). The bookworm variant is selected explicitly: a Node upgrade must not
-# also be a Debian upgrade, because the image installs Chromium and the native
-# toolchain from that distribution.
+# digest). 0.2.2-rc.5 declares the same floor, so this step is a runtime bump and
+# not a runtime-generation change; the base image does not move. The bookworm
+# variant is selected explicitly: a Node upgrade must not also be a Debian
+# upgrade, because the image installs Chromium and the native toolchain from that
+# distribution.
 ARG NODE_IMAGE=node@sha256:8fa96264f302f58bbb13aa7339c541547b56975766ce956c875da149452a3e40
 ARG DOCKER_CLI_IMAGE=docker@sha256:d14410ab6f87a2b6c14b7150de787cd7b8bb012a8e900966d6d893e9f7fc49b6
 
@@ -14,8 +16,8 @@ FROM ${DOCKER_CLI_IMAGE} AS docker-cli
 
 FROM ${NODE_IMAGE} AS harness
 
-ARG DSH_VERSION=0.2.2-rc.1
-ARG DSH_UPSTREAM_COMMIT=66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db
+ARG DSH_VERSION=0.2.2-rc.5
+ARG DSH_UPSTREAM_COMMIT=9c2670d3bce5275e0d1610272958121af87787bb
 ARG PNPM_VERSION=11.7.0
 
 LABEL org.opencontainers.image.source="https://github.com/astigmatism/dsh-container" \

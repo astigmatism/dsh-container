@@ -121,7 +121,7 @@ under a key of its own format, the `dsh-ui-appearance.settings` section with
 localStorage (which is what makes a synthetic event enough). Its accent option
 reuses its own palette math, copied rather than imported.
 
-Verified against `dsh-ui-appearance` **0.1.25 and 0.1.28** — identical at every
+Verified against `dsh-ui-appearance` **0.1.25, 0.1.28 and 0.1.32** — identical at every
 one of those points. `tests/portal-wallpapers.test.mjs` asserts the constants and
 the end-to-end write, so a release that moves the storage will fail there rather
 than silently stop showing wallpapers; re-read its

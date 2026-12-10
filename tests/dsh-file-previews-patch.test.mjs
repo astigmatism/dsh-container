@@ -100,14 +100,11 @@ test('patch is idempotent and refuses changed or repeated upstream anchors', () 
 test('headless notice is removed without changing the native menu capability gate', () => {
   const source = `const menuDisabled = host === null || !host.available;
 const children = [
-\t\t\t\t\thost !== null && host !== "error" && !host.available && (0, react_jsx_runtime.jsx)("span", {
-\t\t\t\t\t\tclassName: Deliverables_module_css_default.hostStatus,
-\t\t\t\t\t\tchildren: t("presented.unavailable")
-\t\t\t\t\t}),
+\t\t\t\t\thost!==null&&host!==\`error\`&&!host.available&&(0,react_jsx_runtime.jsx)(\`span\`,{className:Deliverables_module_css_default.hostStatus,children:t(\`presented.unavailable\`)}),
 preview];`;
   const output = patchDeliverablesSource(source);
   assert.ok(output.includes('const menuDisabled = host === null || !host.available;'));
-  assert.ok(!output.includes('t("presented.unavailable")'));
+  assert.ok(!output.includes('presented.unavailable'));
   assert.equal(patchDeliverablesSource(output), output);
   Function(output);
 });

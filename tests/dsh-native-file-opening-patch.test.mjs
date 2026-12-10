@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { patchConversationSource, patchDeliverablesSource } from "../scripts/patch-dsh-native-file-opening.mjs";
 
-// 0.2.2-rc.1 opens a workspace file in the Harness sidebar: `openFile` builds a
+// 0.2.2-rc.5 opens a workspace file in the Harness sidebar: `openFile` builds a
 // `dsh-resource://file/` address and hands it to `sidebarRight.openResource`, so
 // the bundle holds no Host dispatch for the container to gate.
 const conversationInAppFixture = `
@@ -117,7 +117,7 @@ const deliverablesUpstreamFixture = `
 		}
 `;
 
-test("0.2.2-rc.1 conversation opening is verified upstream and marker-only", () => {
+test("0.2.2-rc.5 conversation opening is verified upstream and marker-only", () => {
   const patched = patchConversationSource(conversationInAppFixture);
 
   assert.match(patched, /dsh-native-file-opening-v2/);

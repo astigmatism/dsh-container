@@ -3,11 +3,12 @@
   "private": true,
   "dependencies": {
     "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/dsh-error": "0.2.2-rc.5",
     "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
     "@zoytown/dsh-token": "0.1.3",
     "dsh-better-sidebar": "0.26.1",
     "dsh-context": "0.92.0",
-    "dsh-favicon-status": "0.1.0-rc.9",
+    "dsh-favicon-status": "0.1.0-rc.8",
     "dsh-follow-up-suggestions": "link:./plugins/dsh-follow-up-suggestions",
     "dsh-local-speech-input": "link:../../../dsh-local-speech",
     "dsh-loop-detector": "1.0.0",

@@ -18,6 +18,7 @@ patchedDependencies:
 minimumReleaseAgeExclude:
   - '@deepseek-ai/cordis@4.1.0'
   - '@deepseek-ai/dsh-brand@0.2.2-rc.5'
+  - '@deepseek-ai/dsh-error@0.2.2-rc.5'
   - '@deepseek-ai/dsh-llm@0.2.2-rc.5'
   - '@deepseek-ai/dsh-timeout@0.2.2-rc.5'
   - '@deepseek-ai/dsh-typert-protocol@0.2.2-rc.5'

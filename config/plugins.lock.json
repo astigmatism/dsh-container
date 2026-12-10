@@ -1,11 +1,11 @@
 {
-  "capturedAt": "2026-12-10 (Harness 0.2.2-rc.5; the runtime and the compatible profile plugins raised with the release; the custom Whisper recognizer and the patched voice-input client carry over unchanged; Better Sidebar and ego-browser held at their qualified pins)",
+  "capturedAt": "2026-12-10 (Harness 0.2.2-rc.5; the runtime and the compatible profile plugins raised with the release; the custom Whisper recognizer and the patched voice-input client carry over unchanged; Better Sidebar and ego-browser held at their qualified pins; Favicon Status held at 0.1.0-rc.8 because 0.1.0-rc.9 injects a uiSession.sessionStatus provision the rc.5 runtime does not register, so its browser plugin never activates)",
   "dsh": "0.2.2-rc.5 (dsh-v0.2.2-rc.5; 9c2670d3bce5275e0d1610272958121af87787bb)",
   "profile": "web",
   "plugins": {
     "@zoytown/dsh-token": "0.1.3",
     "dsh-context": "0.92.0",
-    "dsh-favicon-status": "0.1.0-rc.9",
+    "dsh-favicon-status": "0.1.0-rc.8",
     "dsh-follow-up-suggestions": "0.1.0 (local, seed/profile/plugins; adapted from shaoeric/dsh-suggest@ccbc98a)",
     "dsh-local-speech-input": "0.1.0 (local, retired: still installed and selectable for rollback)",
     "dsh-loop-detector": "1.0.0 (local patch)",

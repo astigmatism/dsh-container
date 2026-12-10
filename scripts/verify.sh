@@ -131,7 +131,7 @@ for expected in \
   '@zoytown/dsh-token@0.1.3' \
   'dsh-better-sidebar@0.26.1' \
   'dsh-context@0.92.0' \
-  'dsh-favicon-status@0.1.0-rc.9' \
+  'dsh-favicon-status@0.1.0-rc.8' \
   'dsh-follow-up-suggestions@link:' \
   'dsh-local-speech-input@link:' \
   'dsh-loop-detector@1.0.0' \

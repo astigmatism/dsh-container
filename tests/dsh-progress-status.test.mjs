@@ -5,7 +5,7 @@ import { currentStep, patchSource, verifyHookScope } from '../scripts/patch-dsh-
 const MARKER = 'dsh-step-progress-status-v2';
 
 /**
- * Minimal stand-in for the pinned dsh-client-ui-chat client bundle (0.2.2-rc.1). The
+ * Minimal stand-in for the pinned dsh-client-ui-chat client bundle (0.2.2-rc.5). The
  * memoized ChatFlow component owns the `useChatNode` prop and renders the
  * running status; ChatView is the outer view slot where that identifier is
  * undefined and throws on every render.

@@ -82,9 +82,14 @@ export function patchSidebarSource(input) {
 
 export function patchDeliverablesSource(input) {
   if (input.includes(MARKER)) return input;
+  // 0.2.2-rc.5 ships this browser bundle minified: the declaration whitespace is
+  // gone and the string literals arrive as backtick templates. The anchor below is
+  // the exact minified spelling read out of the 0.2.2-rc.5 bundle; the injected
+  // comment keeps its own formatting, and the newline that ends it is what keeps
+  // the rest of the minified line from being swallowed whole by the comment.
   return replaceOnce(input,
-    `\t\t\t\t\thost !== null && host !== "error" && !host.available && (0, react_jsx_runtime.jsx)("span", {\n\t\t\t\t\t\tclassName: Deliverables_module_css_default.hostStatus,\n\t\t\t\t\t\tchildren: t("presented.unavailable")\n\t\t\t\t\t}),`,
-    `\t\t\t\t\t// ${MARKER}: desktop availability only controls the native action menu.`,
+    'host!==null&&host!==`error`&&!host.available&&(0,react_jsx_runtime.jsx)(`span`,{className:Deliverables_module_css_default.hostStatus,children:t(`presented.unavailable`)}),',
+    `\t\t\t\t\t// ${MARKER}: desktop availability only controls the native action menu.\n`,
     'headless preview warning');
 }
 

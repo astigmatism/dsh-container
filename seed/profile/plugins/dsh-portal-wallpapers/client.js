@@ -37,7 +37,7 @@ window.__ModuleLoader__.load({
      * own `::before` and a video background on its `<video>`. Its sheet hard-codes
      * `background-position: center` and offers no knob, so the two rules in CSS
      * below take the origin from here instead — checked against dsh-ui-appearance
-     * 0.1.28, like the storage it writes into.
+     * 0.1.32, like the storage it writes into.
      */
     const BG_LAYER_ID = 'dsw-appearance-bg'
     /** Set on the document to move a wallpaper inside its cover crop. */

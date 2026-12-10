@@ -17,6 +17,11 @@ secrets/*
 # Docker daemon can see it); removed by the test's cleanup trap.
 .dsh-delegated-gateway.*/
 
+# Ego vision evidence from the plugin boot verification stage, staged under
+# the project tree for the same reason: the daemon need not see the host /tmp,
+# and canvas.png has to land somewhere the operator can inspect afterwards.
+.dsh-vision-evidence/
+
 *.tar
 *.tar.gz
 *.tgz

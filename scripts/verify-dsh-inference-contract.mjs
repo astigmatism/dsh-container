@@ -21,12 +21,13 @@ const estimate = await readFile(PI_ROOT + "/utils/estimate.js", "utf8");
 const responses = await readFile(PI_ROOT + "/api/openai-responses.js", "utf8");
 const responsesShared = await readFile(PI_ROOT + "/api/openai-responses-shared.js", "utf8");
 
+// rc.5's toPiReplayState call grew a third argument (prefixDigest) after the two-argument form the earlier release pinned.
 requireMarkers("dsh-llm-pi-ai", adapter, [
   "dsh-router-contract-v3",
   "maxConcurrency: z.number().step(1).min(1)",
   "releaseConcurrency = await this.concurrency.acquire(profile, upstream)",
   "releaseConcurrency?.()",
-  "replayState: toPiReplayState(event.message, requestedModel)",
+  "replayState: toPiReplayState(event.message, requestedModel, prefixDigest)",
   'case "reasoning": return {',
   "thinking: block.text",
   "thinkingSignature: replay.thinkingSignature",

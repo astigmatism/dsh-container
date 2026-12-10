@@ -329,7 +329,7 @@ if [ "$build" -eq 1 ]; then
     '@zoytown/dsh-token@0.1.3' \
     'dsh-better-sidebar@0.26.1' \
     'dsh-context@0.92.0' \
-    'dsh-favicon-status@0.1.0-rc.9' \
+    'dsh-favicon-status@0.1.0-rc.8' \
     'dsh-follow-up-suggestions@link:' \
     'dsh-local-speech-input@link:' \
     'dsh-loop-detector@1.0.0' \
@@ -442,7 +442,14 @@ if [ "$build" -eq 1 ]; then
   # dsh-ego-browser snapshot dropped its dependencies.
   # Session UI needs Chromium to see an attached network interface; its host
   # connection pauses when navigator.onLine is false in network-less builds.
-  qualification_artifacts=${RUNNER_TEMP:-/tmp}/dsh-vision-evidence
+  # Live-Docker evidence staging lives under the project tree, matching the
+  # .dsh-delegated-gateway staging precedent: an outer Docker daemon need not
+  # see the host /tmp (on some hosts it is a separate tmpfs), where --volume
+  # would create the mount point root-owned 0755 and the image's uid
+  # 1000(node) could not write canvas.png into it. The project tree is always
+  # visible to the daemon, so the chmod below reaches the directory that is
+  # actually mounted and no separate root-container widening is needed.
+  qualification_artifacts="$project_dir/.dsh-vision-evidence"
   mkdir -p "$qualification_artifacts"
   chmod 0777 "$qualification_artifacts"
   stage "plugin boot verification"

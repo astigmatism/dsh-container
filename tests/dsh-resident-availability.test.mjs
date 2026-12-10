@@ -236,8 +236,18 @@ test('registry and catalog preserve unavailable identity, external groups, and a
 
 test('client renders unavailable choices disabled and prevents alternate-picker selection', () => {
   const source = patchClient(fixture.client);
-  assert.match(source, /disabled: busy \|\| model\.available === false/);
-  const start = source.indexOf('function selectionOf('), end = source.indexOf('\n\t\t}', start) + 5;
+  assert.match(source, /disabled:busy \|\| model\.available === false/);
+  const start = source.indexOf('function selectionOf(');
+  // 0.2.2-rc.5 keeps this one function on a single minified line, so its end is
+  // the block closing after its parameter list rather than a pretty-print indent.
+  // Matching the braces keeps the excerpt whole whatever shape the bundle has.
+  const open = source.indexOf('{', start);
+  let depth = 0;
+  let end = open;
+  for (; end < source.length; end += 1) {
+    if (source[end] === '{') depth += 1;
+    else if (source[end] === '}' && (depth -= 1) === 0) { end += 1; break; }
+  }
   const selectionOf = vm.runInNewContext(source.slice(start, end) + '\nselectionOf', { rowId: (p, m) => `${p}/${m}` });
   const state = { current: { provider: 'local-everyday', model: 'night' }, groups: [{ id: 'local-everyday', models: [{ id: 'night', available: false }] }] };
   assert.equal(selectionOf(state, 'local-everyday/night'), undefined);
@@ -367,7 +377,7 @@ test('a stale selection with no default to answer it keeps the ordinary failure'
 
 test('keyboard selection also blocks unavailable models without submitting an RPC', () => {
   const source = patchClient(fixture.client);
-  const start = source.indexOf('const choose = (selection) => {');
+  const start = source.indexOf('const choose=selection=>{');
   const end = source.indexOf('const chooseEffort', start);
   const submissions = [];
   const choices = [{ selection: { provider: 'local-everyday', model: 'night' }, model: { available: false } },

@@ -205,14 +205,20 @@ export function patchCatalog(input) {
 }
 export function patchCatalogCodec(input) {
   if (patchedAlready(input)) return input;
+  // 0.2.2-rc.5 minifies dsh-api-remotes/lib/client.js, which carries this same
+  // session-controller codec: the declaration's `=` loses its surrounding
+  // spaces, the keys arrive double-quoted with the zod.z. dialect, and the
+  // whole schema sits on one line. The two typert bundles stay pretty-printed.
+  // Each anchor below is therefore the codec entry's own text, matched without
+  // a line boundary; the injected declarations keep their own formatting.
   // Only the modelCatalog result's model descriptor, never arbitrary names.
-  const start = input.indexOf('const _deepseek_ai_dsh_api_session_controller_session_modelCatalog_result$schema =');
+  const start = input.search(/const _deepseek_ai_dsh_api_session_controller_session_modelCatalog_result\$schema\s*=/);
   const end = input.indexOf('let _deepseek_ai_dsh_api_session_controller_session_openWorkspacePath', start);
   if (start < 0 || end < 0) throw new Error('Resident availability source drift: model catalog codec');
   let section = input.slice(start, end);
   // Generated-codec dialects: bundled ("models": array(object({), plain
   // ('models': z.array(z.object({) and remotes ("models": zod.z.array(zod.z.object({).
-  const modelsLine = section.match(/^([ \t]*)("|')models\2: (?:(?:zod\.z|z)\.)?array\((?:(?:zod\.z|z)\.)?object\(\{$/m);
+  const modelsLine = section.match(/([ \t]*)(["'])models\2:\s*(?:(?:zod\.z|z)\.)?array\((?:(?:zod\.z|z)\.)?object\(\{/);
   if (modelsLine === undefined) throw new Error('Resident availability source drift: model catalog codec descriptor');
   const prefix = section.includes('zod.z.array') ? 'zod.z.' : section.includes('z.array') ? 'z.' : '';
   const availableDecl = `${modelsLine[1]}${modelsLine[2]}available${modelsLine[2]}: ${prefix}boolean().optional(),`;
@@ -220,7 +226,7 @@ export function patchCatalogCodec(input) {
   if (!section.includes(`${modelsLine[2]}available${modelsLine[2]}: ${prefix}boolean().optional(),`)) {
     section = replace(section, modelsLine[0], modelsLine[0] + '\n' + availableDecl);
   }
-  const routableLine = section.match(/^([ \t]*)("|')routableProviders\2: (?:(?:zod\.z|z)\.)?array\((?:(?:zod\.z|z)\.)?string\(\)\)\.readonly\(\)(?:\.describe\(.*\))?,\s*$/m);
+  const routableLine = section.match(/([ \t]*)(["'])routableProviders\2:\s*(?:(?:zod\.z|z)\.)?array\((?:(?:zod\.z|z)\.)?string\(\)\)\.readonly\(\)(?:\.describe\([^()]*\))?,/);
   if (routableLine === undefined) throw new Error('Resident availability source drift: routableProviders codec');
   const availableOnlyDecl = `${routableLine[1]}${routableLine[2]}availableOnly${routableLine[2]}: ${prefix}boolean().optional(),`;
   if (!section.includes(`${routableLine[2]}availableOnly${routableLine[2]}: ${prefix}boolean().optional(),`)) {
@@ -231,32 +237,38 @@ export function patchCatalogCodec(input) {
 export function patchClient(input) {
   if (patchedAlready(input)) return input;
   let s = input;
+  // 0.2.2-rc.5 ships this browser bundle minified: identifiers survive, but the
+  // indentation, the pretty-print newlines and the double-quoted string literals
+  // do not — string literals arrive as backtick templates, and a documentation
+  // comment is gone with the whitespace that carried it. Every anchor below is
+  // the exact minified spelling read out of the 0.2.2-rc.5 bundle; only the text
+  // matched on moved, and the injected statements keep their own formatting.
   {
-    s = replace(s, 'var ModelCatalogDirectory = class {', `// ${marker}\n\t\tvar ModelCatalogDirectory = class {`);
+    s = replace(s, 'var ModelCatalogDirectory=class{', `// ${marker}\n\t\tvar ModelCatalogDirectory=class{`);
     // Opening a picker re-reads the catalog; discovery pushes every state change
     // through settings/document-updated, so no client-side polling is needed.
     s = replace(s, 'await this.catalog.load();', 'this.catalog.invalidate();\n\t\t\t\tawait this.catalog.load();');
-    s = replace(s, 'group.models.some((model) => model.id === selection.model)', 'group.models.some((model) => model.id === selection.model && model.available !== false)');
-    s = replace(s, 'title: model.name,\n\t\t\t\t\t\t\t\t\t\t\t\t\tdisabled: busy,', 'title: model.name,\n\t\t\t\t\t\t\t\t\t\t\t\t\tdisabled: busy || model.available === false,');
-    s = replace(s, 'const choose = (selection) => {', `const choose = (selection) => {
+    s = replace(s, 'group.models.some(model=>model.id===selection.model)', 'group.models.some(model=>model.id===selection.model && model.available !== false)');
+    s = replace(s, 'title:model.name,disabled:busy,', 'title:model.name,disabled:busy || model.available === false,');
+    s = replace(s, 'const choose=selection=>{', `const choose=selection=>{
                 if (!choices.some(choice => choice.selection.provider === selection.provider && choice.selection.model === selection.model && choice.model.available !== false)) return;`);
-    s = replace(s, 'for (const model of group.models) this.reasoning.set(', 'for (const model of group.models) if (model.available !== false) this.reasoning.set(');
-    s = replace(s, 'if (rowId(group.id, model.id) !== id) continue;', 'if (rowId(group.id, model.id) !== id || model.available === false) continue;');
+    s = replace(s, 'for(const model of group.models)this.reasoning.set(', 'for(const model of group.models) if (model.available !== false) this.reasoning.set(');
+    s = replace(s, 'if(rowId(group.id,model.id)!==id)continue;', 'if(rowId(group.id,model.id)!==id || model.available === false)continue;');
     // The router publishes models; it publishes no categories, and a heading over
     // the list is Harness grouping the router's list on its router's behalf. While
     // one provider supplies the whole list the rows render ungrouped; a second
     // provider (a bundled or external route alongside the router) brings the
     // headings back, because then a label is what tells two lists apart.
-    s = replace(s, 'return (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.MenuGroup, {',
-      'return (0, react_jsx_runtime.jsx)(filteredGroups.length === 1 ? react.Fragment : _deepseek_ai_dsh_client_ui_primitives.MenuGroup, {');
+    s = replace(s, 'return(0,react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.MenuGroup,{',
+      'return(0,react_jsx_runtime.jsx)(filteredGroups.length === 1 ? react.Fragment : _deepseek_ai_dsh_client_ui_primitives.MenuGroup,{');
   }
   // v3: the opt-in availableOnly filter, transported on the catalog result.
   // The raw groups keep every model; only this view changes.
-  s = replace(s, 'routable: null,\n\t\t\t\t\t\tgroups: catalog.value?.groups ?? [],', 'routable: null,\n\t\t\t\t\t\tavailableOnly: catalog.value?.availableOnly === true,\n\t\t\t\t\t\tgroups: catalog.value?.groups ?? [],');
-  s = replace(s, 'routable,\n\t\t\t\t\tgroups: catalog.value.groups,', 'routable,\n\t\t\t\t\tavailableOnly: catalog.value.availableOnly === true,\n\t\t\t\t\tgroups: catalog.value.groups,');
-  s = replace(s, 'const groups = (0, react.useMemo)(() => orderModelProviders(state.groups).map((group) => ({', 'const groups = (0, react.useMemo)(() => orderModelProviders(state.availableOnly === true ? state.groups.map((group) => ({ ...group, models: group.models.filter(availableOnlyModel) })).filter((group) => group.models.length > 0) : state.groups).map((group) => ({');
-  s = replace(s, '})), [state.groups, accountProviderName]);', '})), [state.groups, state.availableOnly, accountProviderName]);');
-  s = replace(s, '\t\t/** Dictionary namespace owned by this plugin. */', `\t\t/** Resident-state suffix the discovery plugin writes into a row name while a router switch drains. */
+  s = replace(s, 'routable:null,groups:catalog.value?.groups??[],', 'routable:null,availableOnly: catalog.value?.availableOnly === true,groups:catalog.value?.groups??[],');
+  s = replace(s, 'routable,groups:catalog.value.groups,', 'routable,availableOnly: catalog.value.availableOnly === true,groups:catalog.value.groups,');
+  s = replace(s, 'const groups=(0,react.useMemo)(()=>orderModelProviders(state.groups).map(group=>({', 'const groups=(0,react.useMemo)(()=>orderModelProviders(state.availableOnly === true ? state.groups.map((group) => ({ ...group, models: group.models.filter(availableOnlyModel) })).filter((group) => group.models.length > 0) : state.groups).map(group=>({');
+  s = replace(s, '})),[state.groups,accountProviderName]);', '})),[state.groups, state.availableOnly, accountProviderName]);');
+  s = replace(s, 'const NS=`model`;', `\t\t/** Resident-state suffix the discovery plugin writes into a row name while a router switch drains. */
 \t\tconst ROUTER_SWITCHING_SUFFIX = ' — router switching configuration';
 \t\t/** Whether one catalog row stays in the availableOnly picker view. */
 \t\tfunction availableOnlyModel(model) {
@@ -266,10 +278,11 @@ export function patchClient(input) {
 \t\tfunction routerSwitchingActive(groups) {
 \t\t\treturn groups.some((group) => group.models.some((model) => typeof model.name === 'string' && model.name.endsWith(ROUTER_SWITCHING_SUFFIX)));
 \t\t}
-\t\t/** Dictionary namespace owned by this plugin. */`);
-  s = replace(s, 'children: t(choices.length === 0 ? "empty.models" : "search.empty")', 'children: state.availableOnly === true && choices.length === 0 && routerSwitchingActive(state.groups) ? t("status.waitingRouter") : t(choices.length === 0 ? "empty.models" : "search.empty")');
-  s = replace(s, '\t\t\t"empty.models": "暂无可用模型",', '\t\t\t"empty.models": "暂无可用模型",\n\t\t\t"status.waitingRouter": "正在等待路由器切换…",');
-  s = replace(s, '\t\t\t"empty.models": "No models available.",', '\t\t\t"empty.models": "No models available.",\n\t\t\t"status.waitingRouter": "Waiting on the router…",');
+\t\t/** Dictionary namespace owned by this plugin. */
+\t\tconst NS=\`model\`;`);
+  s = replace(s, 'children:t(choices.length===0?`empty.models`:`search.empty`)', 'children: state.availableOnly === true && choices.length === 0 && routerSwitchingActive(state.groups) ? t("status.waitingRouter") : t(choices.length===0?`empty.models`:`search.empty`)');
+  s = replace(s, '"empty.models":`暂无可用模型`,', '"empty.models":`暂无可用模型`,\n\t\t\t"status.waitingRouter": "正在等待路由器切换…",');
+  s = replace(s, '"empty.models":`No models available.`,', '"empty.models":`No models available.`,\n\t\t\t"status.waitingRouter": "Waiting on the router…",');
   return s;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

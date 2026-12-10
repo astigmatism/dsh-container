@@ -35,10 +35,18 @@ export async function verifyEgoClient({ page, context, base, sessions, select, r
   }
   async function openTab(id) {
     await select(id);
-    await page.evaluate(sessionId => window.__previewTestContext.get('betterSidebar').openTab({ type: 'ego-browser:watch' }, { sessionId }), id);
+    // 0.9.11 moved the watch tab into the native right sidebar: Better
+    // Sidebar's openTab dispatches only its own registry types and silently
+    // ignores the native one, so open it through the native controller — the
+    // same entry the plugin's own probe uses — for the session select() just
+    // mounted.
+    await page.evaluate(() => window.__previewTestContext.get('sidebarRight').openTab('ego-browser:watch', { revealIfOpened: true }));
     await page.locator('.dsh-ego-side-root:visible').waitFor();
   }
-  const live = () => page.locator('.dsh-ego-side-root:visible .dsh-ego-side-liveimg');
+  // 0.9.11's live preview keeps layout and pointer/zoom on the semantic image
+  // and swaps pixels through two overlay buffer layers; the semantic element
+  // is the single stable target for bounds and hover.
+  const live = () => page.locator('.dsh-ego-side-root:visible .dsh-ego-side-liveimg-semantic');
   async function frame() {
     await page.waitForFunction(() => [...document.querySelectorAll('.dsh-ego-side-liveimg')].some(img => img.getClientRects().length && img.naturalWidth > 0), null, { timeout: 45000 });
   }

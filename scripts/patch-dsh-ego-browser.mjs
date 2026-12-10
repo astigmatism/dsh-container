@@ -42,6 +42,12 @@ export function patchClient(source) {
   source = replace(source, 'state.streamGeneration\n\t\t\t]);\n\t\t\tvar h = React.createElement;', 'state.streamGeneration, Boolean(state.currentSpace?.thumbnail)\n\t\t\t]);\n\t\t\tvar h = React.createElement;');
   source = replace(source, 'Log in in the agent browser window (use the Pop out window button in this panel if you cannot find it)', 'Sign in using this live preview. Website logins are shared between conversations.');
   source = replace(source, 'Complete the verification in the agent browser window (use the Pop out window button above to bring it to the front); the agent will continue.', 'Complete the verification in this live preview; the agent will continue.');
+  // 0.9.11 moved the watch tab to the sidebar's native registry, whose body
+  // only ever received the injected context. The registry slot injects the
+  // pane's session; carry it into the controller so its spaces stay scoped to
+  // the conversation, as the Better Sidebar tab's scope did.
+  source = replace(source, 'inject: function() {\n\t\t\t\t\treturn { ctx };\n\t\t\t\t}', 'inject: function(sessionId) {\n\t\t\t\t\treturn { ctx, sessionId };\n\t\t\t\t}');
+  source = replace(source, 'return React.createElement(EgoBrowserTab, {\n\t\t\t\tvisible,\n\t\t\t\tctx: props.ctx\n\t\t\t});', 'return React.createElement(EgoBrowserTab, {\n\t\t\t\tvisible,\n\t\t\t\tctx: props.ctx,\n\t\t\t\tscope: props.sessionId ? { sessionId: props.sessionId } : void 0\n\t\t\t});');
   return source;
 }
 export async function main(root = process.argv[2] || '/opt/dsh-seed/profiles/web/node_modules/dsh-ego-browser') {

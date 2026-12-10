@@ -17,16 +17,17 @@ needs the NVIDIA Container Toolkit.
 
 ## Captured configuration
 
-The `0.2.2-rc.1` upgrade reaches canonical `main` only after its required
-Linux qualification passes. See the [qualification and rollback record](docs/harness-0.2.2-upgrade.md)
+The `0.2.2-rc.5` upgrade reaches canonical `main` only after its required
+Linux qualification passes. See the [qualification and rollback record](docs/harness-0.2.2-rc.5-upgrade.md)
 for the release decision and test scope. Production verification is a separate
 step after an operator updates a selected deployment through Service Portal.
 
-- DeepSeek Harness `0.2.2-rc.1`, official package from tag `dsh-v0.2.2-rc.1`
-  at `66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db`; pnpm `11.7.0`;
+- DeepSeek Harness `0.2.2-rc.5`, official package from tag `dsh-v0.2.2-rc.5`
+  at `9c2670d3bce5275e0d1610272958121af87787bb`; pnpm `11.7.0`;
   Docker CLI `29.6.0`. Both package graphs are frozen in Git.
-- Node 24 base pinned to `node:24.22.2-bookworm` by digest; `0.2.2-rc.1` is the
-  first Harness release that declares `engines.node >= 24.9.0`.
+- Node 24 base pinned to `node:24.22.2-bookworm` by digest, unchanged from
+  `0.2.2-rc.1`; the `engines.node >= 24.9.0` floor that release introduced
+  still holds at `0.2.2-rc.5`.
 - Ollama pinned to
   `sha256:77f1a2a54460f0380f2611e1464233d9b82cb6e58afc8f60abec0061049d2d82`.
 - One OpenAI Responses route per router at `http://ai-router:11434/v1`
@@ -69,28 +70,33 @@ step after an operator updates a selected deployment through Service Portal.
   captured voice host, with separate file-based keys and locked deployment
   metadata in `config/speech.lock.json`.
 
-The locked web profile contains these twelve plugins:
+The locked web profile contains these thirteen plugins:
 
 1. `@zoytown/dsh-token` 0.1.3 with a narrowly anchored session-format-v3
    compatibility patch, installed but disabled by default because its
    inode/device-sensitive refold path and per-frame synchronous Zstandard
    decompression have caused repeatable multi-gigabyte Harness RSS growth
-2. `dsh-context` 0.82.2
+2. `dsh-context` 0.92.0
 3. `dsh-local-speech-input` 0.1.0 (local)
-4. `dsh-loop-detector` 1.0.0 with the captured local patch
-5. `dsh-ego-browser` 0.8.6 at `dfde57221443bdade5e0cbee7c773a6839ffe560`,
+4. `dsh-speech-whisper` 0.1.0 (local, in `plugin/dsh-speech-whisper/`), this
+   deployment's own faster-whisper recognizer; it registers provider
+   `whisper-lan` as the profile's default speech-to-text provider
+5. `dsh-loop-detector` 1.0.0 with the captured local patch
+6. `dsh-ego-browser` 0.8.6 at `dfde57221443bdade5e0cbee7c773a6839ffe560`,
    with the container adapter for conversation workspaces, persistent shared
    logins, native screenshot attachments and authenticated browser controls
-6. `dsh-plugin-task-notification` 0.2.1 at commit
+7. `dsh-plugin-task-notification` 0.2.1 at commit
    `f10cd6869b7a50e55780627a6d55bbb310fd59b4`
-7. `dsh-session-pin` 0.7.21
-8. `dsh-ui-appearance` 0.1.28
-9. `dsh-favicon-status` 0.1.0-rc.8 (published without a manifest BOM)
-10. `dsh-better-sidebar` 0.26.1 with task views and session file activity;
+8. `dsh-session-pin` 0.7.21
+9. `dsh-ui-appearance` 0.1.32
+10. `dsh-favicon-status` 0.1.0-rc.8 (published without a manifest BOM;
+    `0.1.0-rc.9` is held — it injects a `uiSession.sessionStatus` provision
+    the rc.5 runtime does not register)
+11. `dsh-better-sidebar` 0.26.1 with task views and session file activity;
     terminal and image/PDF rendering use the upstream Harness implementations
-11. `dsh-follow-up-suggestions` 0.1.0 (local, in `seed/profile/plugins/`),
+12. `dsh-follow-up-suggestions` 0.1.0 (local, in `seed/profile/plugins/`),
     adapted from `shaoeric/dsh-suggest` (MIT) for the 0.2 APIs
-12. `dsh-portal-wallpapers` 0.1.0 (local, in `seed/profile/plugins/`), receives
+13. `dsh-portal-wallpapers` 0.1.0 (local, in `seed/profile/plugins/`), receives
     wallpapers sent from the Service Portal and hands them to Appearance
 
 The profile also disables DeepSeek's keyed web search and installs the captured
@@ -875,8 +881,8 @@ when private hosts are enabled.
 The CLI's dependency graph is also locked in `config/dsh-runtime.package-lock.json`
 and installed with `npm ci`. Pinning only the top-level CLI admits newer internal
 prereleases through upstream caret ranges. This lock pins every Harness package
-to 0.2.2-rc.1 and Cordis to 4.1.0, using published packages resolved on
-2026-11-08. Regenerate and review both locks with any Harness upgrade.
+to 0.2.2-rc.5 and Cordis to 4.1.0, using published packages resolved on
+2026-12-09. Regenerate and review both locks with any Harness upgrade.
 
 Ordinary `docker compose build` uses the Harness version and upstream commit
 pinned in `Dockerfile` on Windows, macOS, and Linux. Legacy `DSH_VERSION` and

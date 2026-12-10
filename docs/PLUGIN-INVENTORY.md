@@ -9,22 +9,22 @@ This is the human-readable companion to the machine-readable sources of truth:
 | Which versions and commits were captured? | `config/plugins.lock.json` |
 | What does a running container really load? | `dsh plugin --profile web list`, captured and gated by `scripts/verify.sh` and the built-image gate in `scripts/check.sh`; both lists are proved identical by `tests/captured-inventory.test.py` |
 
-Everything below is the state at the Harness `0.2.2-rc.1` pin.
+Everything below is the state at the Harness `0.2.2-rc.5` pin.
 
 ## Bundles (profile composition order)
 
 | Bundle | Version / source | Why this deployment carries it | Container-owned behaviour |
 | --- | --- | --- | --- |
-| `@deepseek-ai/dsh-base` | `0.2.2-rc.1` (upstream core) | Runtime base every profile needs | — |
-| `@deepseek-ai/dsh-web-app` | `0.2.2-rc.1` (upstream core) | Browser/HTTPS web surface behind the gateway | `patch-dsh-web-runtime-compat.mjs` re-provides the `webRuntime` cordis service upstream dropped; `patch-dsh-web-auth.mjs` keeps the launch-token/cookie boundary |
-| `@deepseek-ai/dsh-web-frontend` | `0.2.2-rc.1` (upstream core; the served bundle, not a profile bundle) | The browser bundle the transcript is rendered in, markdown and TeX included | `patch-dsh-markdown-money-math.mjs` keeps two dollar amounts from becoming one equation; `verify.sh` proves the chunk `index.html` loads carries it |
-| `@deepseek-ai/dsh-experimental-voice-input-bundle` | `0.2.2-rc.1` (upstream experimental) | **Dictation UI.** Composer microphone with a live waveform, capture/transcription/retry rows, provider and language selection | `patch-dsh-voice-background.mjs` keeps a recording alive when the page loses focus and re-sends a failed take; required deployment invariant, verified by rendering the composer with a fake microphone device (`scripts/verify-dictation-client.mjs`) |
+| `@deepseek-ai/dsh-base` | `0.2.2-rc.5` (upstream core) | Runtime base every profile needs | — |
+| `@deepseek-ai/dsh-web-app` | `0.2.2-rc.5` (upstream core) | Browser/HTTPS web surface behind the gateway | `patch-dsh-web-runtime-compat.mjs` re-provides the `webRuntime` cordis service upstream dropped; `patch-dsh-web-auth.mjs` keeps the launch-token/cookie boundary |
+| `@deepseek-ai/dsh-web-frontend` | `0.2.2-rc.5` (upstream core; the served bundle, not a profile bundle) | The browser bundle the transcript is rendered in, markdown and TeX included | `patch-dsh-markdown-money-math.mjs` keeps two dollar amounts from becoming one equation; `verify.sh` proves the chunk `index.html` loads carries it |
+| `@deepseek-ai/dsh-experimental-voice-input-bundle` | `0.2.2-rc.5` (upstream experimental) | **Dictation UI.** Composer microphone with a live waveform, capture/transcription/retry rows, provider and language selection | `patch-dsh-voice-background.mjs` keeps a recording alive when the page loses focus and re-sends a failed take; required deployment invariant, verified by rendering the composer with a fake microphone device (`scripts/verify-dictation-client.mjs`) |
 | `dsh-speech-whisper` | local, `plugin/dsh-speech-whisper` | Registers the private faster-whisper host as the default recognizer for the bundle above | no patch; configuration is the Compose `STT_*` environment, proved by `tests/dsh-speech-whisper.test.mjs` |
 | `dsh-plugin-task-notification` | `0.2.1` @ commit `f10cd6869b7a50e55780627a6d55bbb310fd59b4` | Task-finished notification reaches the operator across the tunnel | commit-pinned, unpatched |
-| `dsh-context` | `0.82.2` | Context usage/insight panel used to keep long dictation sessions inside the router budget | preset policy patch keeps its compaction rows honest |
+| `dsh-context` | `0.92.0` | Context usage/insight panel used to keep long dictation sessions inside the router budget | preset policy patch keeps its compaction rows honest |
 | `dsh-session-pin` | `0.7.21` | Pinning sessions and workspaces in the sidebar list | `patch-dsh-session-pin.mjs` (pinned-version navigation) |
-| `dsh-ui-appearance` | `0.1.28` | Themes and chat appearance controls; dark mode must reach dialog surfaces | `patch-dsh-appearance.mjs` (verification) |
-| `dsh-favicon-status` | `0.1.0-rc.8` | Favicon shows working/waiting/done so a background tab is readable | unpatched |
+| `dsh-ui-appearance` | `0.1.32` | Themes and chat appearance controls; dark mode must reach dialog surfaces | `patch-dsh-appearance.mjs` (verification) |
+| `dsh-favicon-status` | `0.1.0-rc.9` | Favicon shows working/waiting/done so a background tab is readable | unpatched |
 | `dsh-better-sidebar` | `0.26.1`; `0.30.1` is held — see the upgrade record | Sidebar workspaces, file previews, and the sidebar terminal | `patch-dsh-file-previews.mjs`, `patch-dsh-sidebar-workspace.mjs` (workspace fence), `verify-sidebar-terminal.mjs` |
 | `dsh-ego-browser` | tag `v0.8.6`, commit `dfde57221443bdade5e0cbee7c773a6839ffe560`; `v0.9.11` is held — see the upgrade record | The agent's own browser, driven headless through the Sidebar tab | `patch-dsh-ego-browser.mjs` + `plugin/dsh-ego-adapter`: container browser state, conversation scoping, image and transport adapters; desktop window/cookie-import affordances disabled |
 | `dsh-container-profile` | local, `seed/profile/managed` | This fork's own cordis patch bundle: the only place the profile's non-bundle wiring lives | mounts the four plugins below |
@@ -68,7 +68,7 @@ once puts two microphones in the composer, which
 longer installed.
 
 Earlier releases recorded the voice-input bundle as stale at `0.1.7-alpha.1` and
-its recognizers as unusable. That was true of the 0.1.x line: at `0.2.2-rc.1`
+its recognizers as unusable. That was true of the 0.1.x line: at `0.2.2-rc.5`
 the bundle carries the capture row with its live waveform, a browser
 microphone path that ships the recording to the Host over the authenticated
 carrier, and a working provider roster. `dsh-local-speech-input` is retired

@@ -130,8 +130,8 @@ fi
 for expected in \
   '@zoytown/dsh-token@0.1.3' \
   'dsh-better-sidebar@0.26.1' \
-  'dsh-context@0.82.2' \
-  'dsh-favicon-status@0.1.0-rc.8' \
+  'dsh-context@0.92.0' \
+  'dsh-favicon-status@0.1.0-rc.9' \
   'dsh-follow-up-suggestions@link:' \
   'dsh-local-speech-input@link:' \
   'dsh-loop-detector@1.0.0' \
@@ -140,7 +140,7 @@ for expected in \
   'dsh-ego-browser@0.8.6' \
   'dsh-session-pin@0.7.21' \
   'dsh-speech-whisper@link:' \
-  'dsh-ui-appearance@0.1.28'
+  'dsh-ui-appearance@0.1.32'
 do
   printf '%s\n' "$inventory" | grep -Fq "$expected" || {
     echo "Missing captured plugin: $expected" >&2

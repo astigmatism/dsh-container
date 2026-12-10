@@ -279,7 +279,7 @@ if [ "$build" -eq 1 ]; then
     echo "Built image has the wrong Harness version label." >&2
     exit 1
   }
-  [ "$(docker image inspect --format '{{ index .Config.Labels "io.astigmatism.deepseek-harness.upstream.commit" }}' "$harness_image")" = 66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db ] || {
+  [ "$(docker image inspect --format '{{ index .Config.Labels "io.astigmatism.deepseek-harness.upstream.commit" }}' "$harness_image")" = 9c2670d3bce5275e0d1610272958121af87787bb ] || {
     echo "Built image has the wrong upstream commit label." >&2
     exit 1
   }
@@ -328,8 +328,8 @@ if [ "$build" -eq 1 ]; then
   for expected in \
     '@zoytown/dsh-token@0.1.3' \
     'dsh-better-sidebar@0.26.1' \
-    'dsh-context@0.82.2' \
-    'dsh-favicon-status@0.1.0-rc.8' \
+    'dsh-context@0.92.0' \
+    'dsh-favicon-status@0.1.0-rc.9' \
     'dsh-follow-up-suggestions@link:' \
     'dsh-local-speech-input@link:' \
     'dsh-loop-detector@1.0.0' \
@@ -338,7 +338,7 @@ if [ "$build" -eq 1 ]; then
     'dsh-ego-browser@0.8.6' \
     'dsh-session-pin@0.7.21' \
     'dsh-speech-whisper@link:' \
-    'dsh-ui-appearance@0.1.28'
+    'dsh-ui-appearance@0.1.32'
   do
     printf '%s\n' "$inventory" | grep -Fq "$expected" || {
       echo "Built image is missing: $expected" >&2

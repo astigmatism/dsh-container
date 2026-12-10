@@ -23,7 +23,7 @@ acceptance record below.
 | Favicon Status | `0.1.0-rc.8` — held; `0.1.0-rc.9` is rejected (below) |
 | Task Notification | `0.2.1`, commit `f10cd6869b7a50e55780627a6d55bbb310fd59b4` (already current; equals `main`) |
 | Token | `0.1.3`, installed but bundle inactive (policy, unchanged) |
-| ego-browser | tag `v0.8.6`, commit `dfde57221443bdade5e0cbee7c773a6839ffe560`, held; `v0.9.11` still pending its retry (below) |
+| ego-browser | tag `v0.9.11`, commit `18068f95dc8acab1bc7489b76c201f6147c58a49`; the held `v0.8.6` pin was raised by the retry recorded below |
 | pi-ai (provider SDK) | `1.9.0` (pulled in by the Harness lock) |
 | pnpm | `11.7.0` |
 
@@ -155,10 +155,17 @@ above, listed so a later bump does not have to rediscover it.
    `resolvePreviewParams`. Teach it the 0.30.1 tab-params shape; the `realpath`
    import guard and the compile-before-write gate are prerequisites, not the
    whole job.
-2. **ego-browser `v0.9.11`** — carried over: the Sidebar live preview never
-   painted a frame in the run that carried it. Retry it against the `0.26.1`
-   pin first, and only then fix the frame handshake in the fork's own
-   qualification.
+2. **ego-browser `v0.9.11`** — landed on the retry against the `0.26.1`
+   pin. The earlier no-frame run was not a frame-handshake regression:
+   `0.9.11` moved the watch tab from Better Sidebar's registry into the
+   native right sidebar, whose slot injects the pane's session. The
+   container adapter now carries that injected session into the tab as
+   its scope — the contract the registry tab used to provide — and the
+   verification opens the native type through its controller, because
+   Better Sidebar's `openTab` service silently ignores a native kind.
+   The `0.9.11` source also needed two adapter re-anchors: the Electron
+   spawn env block lost a nesting level, and the live-preview input
+   chain now ends at the `noteViewport` method.
 3. **Favicon Status `0.1.0-rc.9`** — blocked until a Harness train registers a
    `uiSession.sessionStatus` provision. The companion package has no 0.2.2
    release, so this is not a container-side fix; revisit when the runtime ships

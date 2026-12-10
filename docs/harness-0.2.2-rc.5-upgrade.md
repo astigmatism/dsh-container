@@ -188,8 +188,22 @@ through the speech gateway); sidebar terminal streams; the tab favicon still
 paints working/waiting/done; Portal still offers Update and restart and the
 update check reports `current`. Record dated results here:
 
-- (pending — the rc.5 cutover is committed and the image build is green, but no
-  deployment has been updated to it yet)
+- **2026-12-10 — `192.168.1.7` (pauline-host), revision `7540031`.** The Portal
+  update job succeeded: the stack reports `0.2.2-rc.5`, all seven application
+  verifications and the gateway dictation-backend check passed inside the job,
+  gateway authentication is enforced, both resident models pass live inference
+  with reasoning selections that persist, and the Portal update check reports
+  `current`. Dictation infrastructure is live: the home Whisper service
+  (`large-v3-turbo`) answers the transcription pipeline end to end. Human
+  confirmation remains open for spoken dictation through the GUI mic, spoken
+  reply playback (the deployment's TTS credential file is empty), ego
+  screenshot-to-model, website-login persistence and favicon painting. One
+  deployment-side note that any deployment can hit: a saved default selection
+  of a text-only service fails the browser-route capability gate, so an update
+  holds until the default names a vision-capable model (here: `daisy` →
+  `replica-b`). The router client identity was also stabilized by carrying
+  `HARNESS_CLIENT_INSTANCE` in the live compose model, so the persisted
+  `X-Client-Name` no longer tracks the ephemeral container hostname.
 
 ## Rollback
 

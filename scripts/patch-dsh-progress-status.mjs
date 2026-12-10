@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-const marker = 'dsh-step-progress-status-v1';
+const marker = 'dsh-step-progress-status-v2';
 const hookDeclaration = 'const runningStep = useChatNode(';
 const hookUse = 'rawStep: runningStep';
 
@@ -86,15 +86,19 @@ export function verifyHookScope(source) {
 
 export function patchSource(input) {
   if (input.includes(marker)) return verifyHookScope(input);
-  if (input.includes('function RunningStatus({ startTime, paused, holding = false, t })')) {
-    let source = replace(input, 'function RunningStatus({ startTime, paused, holding = false, t })',
-      `function RunningStatus({ startTime, paused, holding = false, rawStep, t })`);
+  // 0.2.2-rc.5 minifies the browser bundles: string literals become backtick
+  // templates and the declaration whitespace is gone. Anchors below are the
+  // minified spellings read out of the 0.2.2-rc.5 bundle; injected statements
+  // keep their own formatting.
+  if (input.includes('function RunningStatus({startTime,paused,holding=false,t})')) {
+    let source = replace(input, 'function RunningStatus({startTime,paused,holding=false,t})',
+      'function RunningStatus({startTime,paused,holding=false,rawStep,t})');
     source = replace(source,
-      'const label = startTime === void 0 ? t("chat.deepDiving") : t("chat.deepDivingFor", { duration: formatRunDuration(Math.max(1e3, now - startTime), t).map((part) => part.text).join("") });',
+      'const label=startTime===void 0?t(`chat.deepDiving`):t(`chat.deepDivingFor`,{duration:formatRunDuration(Math.max(1e3,now-startTime),t).map(part=>part.text).join(``)});',
       `// ${marker}\nconst step = rawStep === undefined ? null : { number: rawStep.step, startedAt: rawStep.start?.time ?? null, status: rawStep.status };\nconst durationText = ms => formatRunDuration(Math.max(0, ms), t).map(part => part.text).join('');\nconst label = (step ? 'Working · step ' + step.number + (step.status === 'open' && step.startedAt !== null ? ' · current step ' + durationText(now - step.startedAt) : ' · between steps') : 'Working') + (startTime === undefined ? '' : ' · total ' + durationText(now - startTime));`);
-    source = replace(source, '\t\t\tconst runningStartTime = useChatNode(latestTurnAnchor ?? "", (node) => {',
-      '\t\t\tconst runningStep = useChatNode(latestTurnAnchor ?? "", (node) => { const location = node?.location; return location?.kind === "turn" || location?.kind === "step" ? location.turn.status === "open" ? location.turn.steps.at(-1) : undefined : undefined; });\n\t\t\tconst runningStartTime = useChatNode(latestTurnAnchor ?? "", (node) => {');
-    source = replace(source, 'startTime: runningStartTime,', 'startTime: runningStartTime, rawStep: runningStep,');
+    source = replace(source, 'const runningStartTime=useChatNode(latestTurnAnchor??``,node=>{',
+      'const runningStep = useChatNode(latestTurnAnchor ?? "", (node) => { const location = node?.location; return location?.kind === "turn" || location?.kind === "step" ? location.turn.status === "open" ? location.turn.steps.at(-1) : undefined : undefined; });\n\t\t\tconst runningStartTime=useChatNode(latestTurnAnchor??``,node=>{');
+    source = replace(source, 'startTime:runningStartTime,', 'startTime:runningStartTime, rawStep: runningStep,');
     return verifyHookScope(source);
   }
   if (input.includes('function TurnProcessNodeView({ node, turnProcess, t })')) {

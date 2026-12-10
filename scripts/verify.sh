@@ -333,14 +333,14 @@ if ! compose exec -T harness node --input-type=module -e '
   const source = await readFile(path, "utf8");
   Function(source);
   for (const marker of [
-    "dsh-cancellation-presentation-v1",
-    "dsh-step-progress-status-v1",
+    "dsh-cancellation-presentation-v2",
+    "dsh-step-progress-status-v2",
     "event.data.reason.kind === \"error\" || event.data.reason.kind === \"aborted\"",
     "failure.cancellation === void 0 ? {} : { cancellation: failure.cancellation }",
     "Stopped by user",
     "The session or transport lifecycle ended before this turn completed.",
     "hasInterruptionEvidence(blocks)",
-    "dsh-native-file-opening-v1",
+    "dsh-native-file-opening-v2",
     "const FILE_ADDRESS_PREFIX = \"dsh-resource://file/\";",
     "const url = fileAddressFor(sessionId, cwd, path);",
     "ctx.sidebarRight.openResource(url)",
@@ -351,7 +351,7 @@ if ! compose exec -T harness node --input-type=module -e '
   const deliverables = await readFile(deliverablesPath, "utf8");
   Function(deliverables);
   for (const marker of [
-    "dsh-native-file-opening-v1",
+    "dsh-native-file-opening-v2",
     // 0.2.0-rc.2 redesign: produced-file chips unconditionally call
     // the in-app resource opener of the chat view; the legacy
     // owner/opener branches no longer exist, and the patch verifies

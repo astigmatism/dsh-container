@@ -7,7 +7,7 @@ import { patchConversationSource, patchDeliverablesSource } from "../scripts/pat
 // `dsh-resource://file/` address and hands it to `sidebarRight.openResource`, so
 // the bundle holds no Host dispatch for the container to gate.
 const conversationInAppFixture = `
-\t\tconst FILE_ADDRESS_PREFIX = "dsh-resource://file/";
+\t\tconst FILE_ADDRESS_PREFIX=\`dsh-resource://file/\`;
 \t\tfunction fileAddressFor(sessionId, cwd, path) {
 \t\t\treturn FILE_ADDRESS_PREFIX + sessionId + "/" + path;
 \t\t}
@@ -120,7 +120,7 @@ const deliverablesUpstreamFixture = `
 test("0.2.2-rc.1 conversation opening is verified upstream and marker-only", () => {
   const patched = patchConversationSource(conversationInAppFixture);
 
-  assert.match(patched, /dsh-native-file-opening-v1/);
+  assert.match(patched, /dsh-native-file-opening-v2/);
   assert.match(patched, /verified upstream in-app workspace resource opening/);
   assert.ok(!/useHostDescription/.test(patched), "the in-app bundle must not gain native gating");
   assert.equal(patchConversationSource(patched), patched, "conversation verification is idempotent");
@@ -138,7 +138,7 @@ test("production patch gates produced-file and folder affordances and is idempot
 test("0.2.0-rc.2's in-app produced-file opener is verified upstream and marker-only", () => {
   const patched = patchDeliverablesSource(deliverablesUpstreamFixture);
 
-  assert.match(patched, /dsh-native-file-opening-v1/);
+  assert.match(patched, /dsh-native-file-opening-v2/);
   assert.ok(
     !/isLoopback/.test(patched) && !/useHostDescription/.test(patched),
     "verified upstream shape must not gain native gating",
@@ -159,7 +159,7 @@ test("0.2.1-alpha.5 server-driven desktop metadata is verified and marker-only",
 `;
   const patched = patchDeliverablesSource(alphaFixture);
 
-  assert.match(patched, /dsh-native-file-opening-v1/);
+  assert.match(patched, /dsh-native-file-opening-v2/);
   assert.match(patched, /server-reported Host desktop metadata/);
   assert.equal(patchDeliverablesSource(patched), patched, "alpha.5 deliverables verification is idempotent");
 });

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { currentStep, patchSource, verifyHookScope } from '../scripts/patch-dsh-progress-status.mjs';
 
-const MARKER = 'dsh-step-progress-status-v1';
+const MARKER = 'dsh-step-progress-status-v2';
 
 /**
  * Minimal stand-in for the pinned dsh-client-ui-chat client bundle (0.2.2-rc.1). The
@@ -11,9 +11,9 @@ const MARKER = 'dsh-step-progress-status-v1';
  * undefined and throws on every render.
  */
 const bundle = ({ marker = false, hookInChatView = false } = {}) => [
-  '\tfunction RunningStatus({ startTime, paused, holding = false, t }) {',
+  '\tfunction RunningStatus({startTime,paused,holding=false,t}) {',
   marker ? `\t\t// ${MARKER}` : '',
-  '\t\tconst label = startTime === void 0 ? t("chat.deepDiving") : t("chat.deepDivingFor", { duration: formatRunDuration(Math.max(1e3, now - startTime), t).map((part) => part.text).join("") });',
+  '\t\tconst label=startTime===void 0?t(`chat.deepDiving`):t(`chat.deepDivingFor`,{duration:formatRunDuration(Math.max(1e3,now-startTime),t).map(part=>part.text).join(``)});',
   '\t\treturn label;',
   '\t}',
   '\tfunction ChatView({ useChat, useProjection, t }) {',
@@ -23,19 +23,19 @@ const bundle = ({ marker = false, hookInChatView = false } = {}) => [
   '\t}',
   '\tfunction ChatFlow({ entries, useChat, useChatNode, t }) {',
   '\t\t\tconst latestTurnAnchor = useChat((snapshot) => snapshot.navigation.items().at(-1)?.anchorKey);',
-  '\t\t\tconst runningStartTime = useChatNode(latestTurnAnchor ?? "", (node) => {',
+  '\t\t\tconst runningStartTime=useChatNode(latestTurnAnchor??``,node=>{',
   '\t\t\t\treturn node;',
   '\t\t\t});',
-  '\t\t\treturn t("chat.deepDiving", { startTime: runningStartTime, });',
+  '\t\t\treturn t("chat.deepDiving", { startTime:runningStartTime, });',
   '\t}',
   '',
 ].join('\n');
 
 /** The hook placed in ChatFlow, as the pinned patch leaves it. */
 const correctlyAnchored = () => bundle({ marker: true }).replace(
-  '\t\t\tconst runningStartTime = useChatNode(',
+  '\t\t\tconst runningStartTime=useChatNode(',
   '\t\t\tconst runningStep = useChatNode(latestTurnAnchor ?? "", (node) => node);\n'
-  + '\t\t\tconst runningStartTime = useChatNode(latestTurnAnchor ?? "", (node) => {',
+  + '\t\t\tconst runningStartTime=useChatNode(latestTurnAnchor??``,node=>{',
 );
 
 test('progress uses the current open turn and its durable step start after reload', () => {

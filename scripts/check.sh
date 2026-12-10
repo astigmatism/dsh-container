@@ -362,14 +362,14 @@ if [ "$build" -eq 1 ]; then
     Function(deliverables);
     for (const [name, source, markers] of [
       ["chat", conversation, [
-        "dsh-cancellation-presentation-v1",
+        "dsh-cancellation-presentation-v2",
         // alpha.5 refactored the turn-error routing predicate to read the reason
         // kind once; the aborted/interrupted/error seat the cancellation patch
         // projects into is unchanged.
         "reason === \"aborted\" || reason === \"interrupted\" || reason === \"error\"",
         "failure.cancellation === void 0 ? {} : { cancellation: failure.cancellation }",
         "Stopped by safety hook",
-        "dsh-native-file-opening-v1",
+        "dsh-native-file-opening-v2",
         "const FILE_ADDRESS_PREFIX = \"dsh-resource://file/\";",
         // 0.2.2-rc.1 resolves the workspace path before building the resource
         // address; the file still opens in the sidebar, never on the Host.
@@ -377,7 +377,7 @@ if [ "$build" -eq 1 ]; then
         "ctx.sidebarRight.openResource(url)",
       ]],
       ["deliverables", deliverables, [
-        "dsh-native-file-opening-v1",
+        "dsh-native-file-opening-v2",
         // 0.2.1-alpha.5 rewrote Deliverables around server-reported Host
         // desktop metadata; produced-file chips still route through the chat
         // resource opener, and the patch verifies the upstream gate. The

@@ -28,22 +28,22 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const marker = 'dsh-voice-background-recording-v1';
+export const marker = 'dsh-voice-background-recording-v2';
 
 export const DEFAULT_TARGET =
   '/usr/local/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-experimental-client-ui-voice-input/lib/client.js';
 
 const TAB = '\t';
 
+// 0.2.2-rc.5 ships the browser bundles minified: identifiers survive, but the
+// indentation, the pretty-print newlines and the double-quoted string literals
+// do not — string literals arrive as backtick templates. Every anchor below is
+// the exact minified spelling read out of the 0.2.2-rc.5 bundle. Only the text
+// matched on moved; the injected replacement keeps its own formatting.
+
 /** Handlers that discard a recording on focus loss. Both must disappear. */
-const handlers = [
-  `${TAB.repeat(4)}const blur = () => {`,
-  `${TAB.repeat(5)}if (current.current?.phase === "recording") cancel();`,
-  `${TAB.repeat(4)}};`,
-  `${TAB.repeat(4)}const visibility = () => {`,
-  `${TAB.repeat(5)}if (document.hidden && current.current && current.current.phase !== "transcribing") cancel();`,
-  `${TAB.repeat(4)}};`,
-].join('\n') + '\n';
+const handlers = 'const blur=()=>{if(current.current?.phase===`recording`)cancel()};'
+  + 'const visibility=()=>{if(document.hidden&&current.current&&current.current.phase!==`transcribing`)cancel()};'
 
 /** What replaces them: one guard for the only loss the page can still cause. */
 const guard = [
@@ -57,12 +57,12 @@ const guard = [
   `${TAB.repeat(4)}};`,
 ].join('\n') + '\n';
 
-const addListeners = `${TAB.repeat(4)}window.addEventListener("blur", blur);\n${TAB.repeat(4)}document.addEventListener("visibilitychange", visibility);\n`;
-const removeListeners = `${TAB.repeat(5)}window.removeEventListener("blur", blur);\n${TAB.repeat(5)}document.removeEventListener("visibilitychange", visibility);\n`;
+const addListeners = 'window.addEventListener(`blur`,blur);document.addEventListener(`visibilitychange`,visibility);';
+const removeListeners = 'window.removeEventListener(`blur`,blur);document.removeEventListener(`visibilitychange`,visibility);';
 
-const transcribeCall = `${TAB.repeat(5)}const result = await transcribe({\n${TAB.repeat(6)}audioBase64: audioBase64(audio),\n${TAB.repeat(6)}...active.selection\n${TAB.repeat(5)}}, active.abort.signal);\n`;
+const transcribeCall = 'const result=await transcribe({audioBase64:audioBase64(audio),...active.selection},active.abort.signal);';
 
-const disposeAnchor = `${TAB.repeat(2)}async function disposeRecording(capture) {`;
+const disposeAnchor = 'async function disposeRecording(capture){';
 
 const T2 = TAB.repeat(2);
 const T3 = TAB.repeat(3);
@@ -133,8 +133,8 @@ export function patchSource(input) {
 
 export function isPatched(source) {
   return source.includes(marker)
-    && !source.includes('const blur = () => {')
-    && !source.includes('const visibility = () => {')
+    && !source.includes('const blur=()=>{')
+    && !source.includes('const visibility=()=>{')
     && source.includes('await transcribeWithRetry(transcribe, {')
     && source.includes('async function transcribeWithRetry(');
 }
@@ -146,7 +146,7 @@ export function isPatched(source) {
  * noticed rather than silently absorbed.
  */
 export function verifyPreviewUntouched(source) {
-  const preview = `${TAB.repeat(4)}const hidden = () => {\n${TAB.repeat(5)}if (document.hidden) {`;
+  const preview = 'const hidden=()=>{if(document.hidden){';
   if (!source.includes(preview)) {
     throw new Error(`Voice background patch verification failed: the settings preview's visibility handler moved; re-read ${DEFAULT_TARGET}`);
   }
@@ -160,8 +160,8 @@ async function verifyManifest(target) {
   if (manifest.name !== '@deepseek-ai/dsh-experimental-client-ui-voice-input') {
     throw new Error(`Voice background patch target is not the voice input client: ${manifestPath}`);
   }
-  if (manifest.version !== '0.2.2-rc.1') {
-    throw new Error(`Voice background patch is pinned to 0.2.2-rc.1, found ${manifest.version}; re-verify the anchors`);
+  if (manifest.version !== '0.2.2-rc.5') {
+    throw new Error(`Voice background patch is pinned to 0.2.2-rc.5, found ${manifest.version}; re-verify the anchors`);
   }
   return manifest;
 }

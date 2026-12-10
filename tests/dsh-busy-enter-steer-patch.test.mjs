@@ -74,7 +74,7 @@ test('busy-Enter patch is idempotent and fails closed on drift', () => {
   assert.equal(isPatched(fixture), false);
   assert.equal(patchSource(once), once);
   assert.throws(() => patchSource('different upstream'), /source drift/);
-  assert.throws(() => patchSource(fixture.replace('["queue", "steer"]', '["queue", "steer", "interrupt"]')), /source drift/);
+  assert.throws(() => patchSource(fixture.replace('[`queue`,`steer`]', '[`queue`,`steer`,`interrupt`]')), /source drift/);
 });
 
 test('the repository profile also selects steer for Host-backed pages', async () => {

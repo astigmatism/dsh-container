@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 const DEFAULT_TARGET = "/usr/local/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js";
-const PATCH_MARKER = "dsh-cancellation-presentation-v1";
+const PATCH_MARKER = "dsh-cancellation-presentation-v2";
 
 function replaceOnce(source, before, after, description) {
   const first = source.indexOf(before);
@@ -95,75 +95,79 @@ export function cancellationPresentationFromTurnEnd(event) {
 export function patchSource(input) {
   if (input.includes(PATCH_MARKER)) return input;
   let source = input;
-  const failureTitle = 'node.code === "ACCOUNT_SIGNED_OUT" || node.code === "INTERRUPTED" ? t("message.taskStopped") : t("message.turnError")';
+  // 0.2.2-rc.5 minifies the browser bundles: string literals arrive as
+  // backtick templates and the declaration whitespace is gone. Every anchor
+  // below is the minified spelling read out of the 0.2.2-rc.5 bundle; the
+  // injected statements keep their own formatting.
+  const failureTitle = 'node.code===`ACCOUNT_SIGNED_OUT`||node.code===`INTERRUPTED`?t(`message.taskStopped`):t(`message.turnError`)';
 
   source = replaceOnce(
     source,
-    `\t\t/** Persistent, turn-positioned feedback for a terminal failure. */\n\t\tfunction TurnErrorItem({ node, t }) {`,
-    `\t\t// ${PATCH_MARKER}: project structured aborted turn reasons through the existing turn-error seat.\n${cancellationPresentation.toString()}\n${cancellationPresentationFromTurnEnd.toString()}\n\t\t/** Persistent, turn-positioned feedback for a terminal failure or cancellation. */\n\t\tfunction TurnErrorItem({ node, t }) {`,
+    'function TurnErrorItem({node,t}){',
+    `\t\t// ${PATCH_MARKER}: project structured aborted turn reasons through the existing turn-error seat.\n${cancellationPresentation.toString()}\n${cancellationPresentationFromTurnEnd.toString()}\n\t\t/** Persistent, turn-positioned feedback for a terminal failure or cancellation. */\n\t\tfunction TurnErrorItem({node,t}){`,
     "cancellation provenance helpers",
   );
 
   source = replaceOnce(
     source,
-    `\t\tfunction TurnErrorItem({ node, t }) {\n\t\t\treturn (0, react_jsx_runtime.jsxs)("div", {`,
-    `\t\tfunction TurnErrorItem({ node, t }) {\n\t\t\tconst cancellation = node.cancellation;\n\t\t\tconst detail = cancellation === void 0 ? failureMessage(node.message, node.code, t) : cancellation.detail || (cancellation.detailKey === void 0 ? "" : t(cancellation.detailKey));\n\t\t\tconst dot = cancellation?.severity === "benign" ? (0, react_jsx_runtime.jsx)("span", { "aria-hidden": true }) : (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.StateDot, {\n\t\t\t\tstate: cancellation?.severity === "warning" ? "warning" : "error",\n\t\t\t\tclassName: MessageItem_module_css_default.turnErrorDot\n\t\t\t});\n\t\t\treturn (0, react_jsx_runtime.jsxs)("div", {`,
+    'function TurnErrorItem({node,t}){return(0,react_jsx_runtime.jsxs)(`div`,{',
+    `\t\tfunction TurnErrorItem({node,t}){\n\t\t\tconst cancellation = node.cancellation;\n\t\t\tconst detail = cancellation === void 0 ? failureMessage(node.message, node.code, t) : cancellation.detail || (cancellation.detailKey === void 0 ? "" : t(cancellation.detailKey));\n\t\t\tconst dot = cancellation?.severity === "benign" ? (0, react_jsx_runtime.jsx)("span", { "aria-hidden": true }) : (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.StateDot, {\n\t\t\t\tstate: cancellation?.severity === "warning" ? "warning" : "error",\n\t\t\t\tclassName: MessageItem_module_css_default.turnErrorDot\n\t\t\t});\n\t\t\treturn(0,react_jsx_runtime.jsxs)(\`div\`,{`,
     "turn cancellation renderer state",
   );
 
   source = replaceOnce(
     source,
-    `\t\t\t\tchildren: [\n\t\t\t\t\t(0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.StateDot, {\n\t\t\t\t\t\tstate: "error",\n\t\t\t\t\t\tclassName: MessageItem_module_css_default.turnErrorDot\n\t\t\t\t\t}),\n\t\t\t\t\t(0, react_jsx_runtime.jsxs)("div", {`,
-    `\t\t\t\tchildren: [\n\t\t\t\t\tdot,\n\t\t\t\t\t(0, react_jsx_runtime.jsxs)("div", {`,
+    'children:[(0,react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.StateDot,{state:`error`,className:MessageItem_module_css_default.turnErrorDot}),(0,react_jsx_runtime.jsxs)(`div`,{',
+    'children:[dot,(0,react_jsx_runtime.jsxs)(`div`,{',
     "turn cancellation status dot",
   );
 
   source = replaceOnce(
     source,
-    `\t\t\t\t\t\tchildren: [(0, react_jsx_runtime.jsx)("span", {\n\t\t\t\t\t\t\tclassName: MessageItem_module_css_default.turnErrorTitle,\n\t\t\t\t\t\t\tchildren: ${failureTitle}\n\t\t\t\t\t\t}), (0, react_jsx_runtime.jsx)("span", {\n\t\t\t\t\t\t\tclassName: MessageItem_module_css_default.turnErrorMessage,\n\t\t\t\t\t\t\tchildren: failureMessage(node.message, node.code, t)\n\t\t\t\t\t\t})]`,
-    `\t\t\t\t\t\tchildren: [(0, react_jsx_runtime.jsx)("span", {\n\t\t\t\t\t\t\tclassName: cancellation?.severity === "warning" ? MessageItem_module_css_default.maxTokensTitle : MessageItem_module_css_default.turnErrorTitle,\n\t\t\t\t\t\t\tchildren: cancellation === void 0 ? (${failureTitle}) : t(cancellation.titleKey)\n\t\t\t\t\t\t}), detail !== "" && (0, react_jsx_runtime.jsx)("span", {\n\t\t\t\t\t\t\tclassName: MessageItem_module_css_default.turnErrorMessage,\n\t\t\t\t\t\t\tchildren: detail\n\t\t\t\t\t\t})]`,
+    `children:[(0,react_jsx_runtime.jsx)(\`span\`,{className:MessageItem_module_css_default.turnErrorTitle,children:${failureTitle}}),(0,react_jsx_runtime.jsx)(\`span\`,{className:MessageItem_module_css_default.turnErrorMessage,children:failureMessage(node.message,node.code,t)})]`,
+    `children:[(0,react_jsx_runtime.jsx)(\`span\`,{className:cancellation?.severity===\`warning\`?MessageItem_module_css_default.maxTokensTitle:MessageItem_module_css_default.turnErrorTitle,children:cancellation===void 0?(${failureTitle}):t(cancellation.titleKey)}),detail!==""&&(0,react_jsx_runtime.jsx)(\`span\`,{className:MessageItem_module_css_default.turnErrorMessage,children:detail})]`,
     "turn cancellation title and detail",
   );
 
   source = replaceOnce(
     source,
-    `\t\t\t\t\tnode.code !== void 0 && node.code !== "INTERRUPTED" && (0, react_jsx_runtime.jsx)("code", {`,
-    `\t\t\t\t\tcancellation === void 0 && node.code !== void 0 && node.code !== "INTERRUPTED" && (0, react_jsx_runtime.jsx)("code", {`,
+    'node.code!==void 0&&node.code!==`INTERRUPTED`&&(0,react_jsx_runtime.jsx)(`code`,{',
+    'cancellation===void 0&&node.code!==void 0&&node.code!==`INTERRUPTED`&&(0,react_jsx_runtime.jsx)(`code`,{',
     "turn cancellation error code",
   );
 
   source = replaceOnce(
     source,
-    `\t\t\t"message.stopped": "已停止",`,
-    `\t\t\t"message.stopped": "已停止",\n\t\t\t"message.cancellation.user": "已由用户停止",\n\t\t\t"message.cancellation.hook": "已由安全检查停止",\n\t\t\t"message.cancellation.hookHint": "安全检查在没有提供原因的情况下停止了本轮。",\n\t\t\t"message.cancellation.parent": "随父任务停止",\n\t\t\t"message.cancellation.parentHint": "父任务结束时停止了本轮。",\n\t\t\t"message.cancellation.lifecycle": "任务意外中断",\n\t\t\t"message.cancellation.lifecycleHint": "会话或传输生命周期在本轮完成前结束。",\n\t\t\t"message.cancellation.unknown": "任务已中断",\n\t\t\t"message.cancellation.unknownHint": "本轮在没有可用取消来源的情况下结束。",`,
+    '"message.stopped":`已停止`,',
+    '"message.stopped":`已停止`,\n"message.cancellation.user":`已由用户停止`,\n"message.cancellation.hook":`已由安全检查停止`,\n"message.cancellation.hookHint":`安全检查在没有提供原因的情况下停止了本轮。`,\n"message.cancellation.parent":`随父任务停止`,\n"message.cancellation.parentHint":`父任务结束时停止了本轮。`,\n"message.cancellation.lifecycle":`任务意外中断`,\n"message.cancellation.lifecycleHint":`会话或传输生命周期在本轮完成前结束。`,\n"message.cancellation.unknown":`任务已中断`,\n"message.cancellation.unknownHint":`本轮在没有可用取消来源的情况下结束。`,',
     "Chinese cancellation locale",
   );
 
   source = replaceOnce(
     source,
-    `\t\t\t"message.stopped": "Stopped",`,
-    `\t\t\t"message.stopped": "Stopped",\n\t\t\t"message.cancellation.user": "Stopped by user",\n\t\t\t"message.cancellation.hook": "Stopped by safety hook",\n\t\t\t"message.cancellation.hookHint": "A safety hook stopped this turn without providing a reason.",\n\t\t\t"message.cancellation.parent": "Stopped with parent task",\n\t\t\t"message.cancellation.parentHint": "The parent task ended this turn.",\n\t\t\t"message.cancellation.lifecycle": "Task interrupted unexpectedly",\n\t\t\t"message.cancellation.lifecycleHint": "The session or transport lifecycle ended before this turn completed.",\n\t\t\t"message.cancellation.unknown": "Task interrupted",\n\t\t\t"message.cancellation.unknownHint": "This turn ended without usable cancellation provenance.",`,
+    '"message.stopped":`Stopped`,',
+    '"message.stopped":`Stopped`,\n"message.cancellation.user":`Stopped by user`,\n"message.cancellation.hook":`Stopped by security hook`,\n"message.cancellation.hookHint":`A security hook stopped this turn without providing a reason.`,\n"message.cancellation.parent":`Stopped with parent task`,\n"message.cancellation.parentHint":`The parent task ended this turn.`,\n"message.cancellation.lifecycle":`Task interrupted unexpectedly`,\n"message.cancellation.lifecycleHint":`The session or transport lifecycle ended before this turn completed.`,\n"message.cancellation.unknown":`Task interrupted`,\n"message.cancellation.unknownHint":`This turn ended without usable cancellation provenance.`,',
     "English cancellation locale",
   );
 
   source = replaceOnce(
     source,
-    `\t\tfunction failureFrom(match) {\n\t\t\tif (match.event.type !== "turn/end") return void 0;\n\t\t\tconst failure = endFailure(match.event.data.reason);`,
-    `\t\tfunction failureFrom(match) {\n\t\t\tif (match.event.type !== "turn/end") return void 0;\n\t\t\tif (match.event.data.reason.kind === "aborted" && !(match.event.data.reason.reason.kind === "hook" && match.event.data.reason.reason.reason === "deepseek-account/signed-out")) {\n\t\t\t\tconst cancellation = cancellationPresentation(match.event.data.reason.reason);\n\t\t\t\treturn {\n\t\t\t\t\tseq: match.event.seq,\n\t\t\t\t\ttime: match.event.time,\n\t\t\t\t\tmessage: cancellation.detail,\n\t\t\t\t\tcancellation\n\t\t\t\t};\n\t\t\t}\n\t\t\tconst failure = endFailure(match.event.data.reason);`,
+    'function failureFrom(match){if(match.event.type!==`turn/end`)return void 0;const failure=endFailure(match.event.data.reason);',
+    'function failureFrom(match){if(match.event.type!==`turn/end`)return void 0;\n\t\t\tif (match.event.data.reason.kind === "aborted" && !(match.event.data.reason.reason.kind === "hook" && match.event.data.reason.reason.reason === "deepseek-account/signed-out")) {\n\t\t\t\tconst cancellation = cancellationPresentation(match.event.data.reason.reason);\n\t\t\t\treturn {\n\t\t\t\t\tseq: match.event.seq,\n\t\t\t\t\ttime: match.event.time,\n\t\t\t\t\tmessage: cancellation.detail,\n\t\t\t\t\tcancellation\n\t\t\t\t};\n\t\t\t}\n\t\t\tconst failure=endFailure(match.event.data.reason);',
     "aborted turn projection",
   );
 
   source = replaceOnce(
     source,
-    `\t\t\t\tif (event.type === "turn/end" && endFailure(event.data.reason) !== void 0) return {`,
-    `\t\t\t\tif (event.type === "turn/end" && (endFailure(event.data.reason) !== void 0 || event.data.reason.kind === "aborted")) return {`,
+    'if(event.type===`turn/end`&&endFailure(event.data.reason)!==void 0)return{',
+    'if(event.type===`turn/end`&&(endFailure(event.data.reason)!==void 0||event.data.reason.kind===`aborted`))return{',
     "aborted turn match",
   );
 
   source = replaceOnce(
     source,
-    `\t\t\t\t\tmessage: failure.message,\n\t\t\t\t\t...failure.code === void 0 ? {} : { code: failure.code }`,
-    `\t\t\t\t\tmessage: failure.message,\n\t\t\t\t\t...failure.code === void 0 ? {} : { code: failure.code },\n\t\t\t\t\t...failure.cancellation === void 0 ? {} : { cancellation: failure.cancellation }`,
+    'message:failure.message,...failure.code===void 0?{}:{code:failure.code}',
+    'message:failure.message,...failure.code===void 0?{}:{code:failure.code},\n\t\t\t\t\t...failure.cancellation === void 0 ? {} : { cancellation: failure.cancellation }',
     "cancellation node data",
   );
 

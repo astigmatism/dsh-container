@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 
 const DEFAULT_CONVERSATION_TARGET = "/usr/local/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js";
 const DEFAULT_DELIVERABLES_TARGET = "/usr/local/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-deliverables/lib/client.js";
-const PATCH_MARKER = "dsh-native-file-opening-v1";
+const PATCH_MARKER = "dsh-native-file-opening-v2";
 
 function replaceOnce(source, before, after, description) {
   const first = source.indexOf(before);
@@ -27,7 +27,9 @@ export function patchConversationSource(input) {
   // a release that reintroduces a Host dispatch fails the image build rather
   // than quietly offering an action this deployment cannot serve.
   if (
-    input.includes('const FILE_ADDRESS_PREFIX = "dsh-resource://file/";') &&
+    // 0.2.2-rc.5 minifies the browser bundles: string literals become
+    // backtick templates and the declaration whitespace is gone.
+    input.includes('const FILE_ADDRESS_PREFIX=`dsh-resource://file/`;') &&
     input.includes('ctx.sidebarRight.openResource(url)') &&
     !input.includes('workspaces.openPath(')
   ) {

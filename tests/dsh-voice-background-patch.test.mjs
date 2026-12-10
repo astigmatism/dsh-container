@@ -10,9 +10,9 @@ import {
 } from '../scripts/patch-dsh-voice-background.mjs';
 
 // Verbatim excerpt of @deepseek-ai/dsh-experimental-client-ui-voice-input
-// 0.2.2-rc.1 lib/client.js (MIT; license alongside).
+// 0.2.2-rc.5 lib/client.js (MIT; license alongside), minified as shipped.
 const fixture = await readFile(
-  new URL('./fixtures/dsh-experimental-client-ui-voice-input-background-0.2.2-rc.1.js', import.meta.url),
+  new URL('./fixtures/dsh-experimental-client-ui-voice-input-background-0.2.2-rc.5.js', import.meta.url),
   'utf8',
 );
 
@@ -33,14 +33,14 @@ test('a live recording is no longer discarded when the page loses focus', () => 
   const patched = patchSource(fixture);
   assert.ok(patched.includes(marker));
   // The two listeners that threw the take away are gone, registration included.
-  assert.doesNotMatch(patched, /const blur = \(\) => \{/);
-  assert.doesNotMatch(patched, /const visibility = \(\) => \{/);
-  assert.doesNotMatch(patched, /addEventListener\("blur"/);
-  assert.doesNotMatch(patched, /addEventListener\("visibilitychange", visibility\)/);
+  assert.doesNotMatch(patched, /const blur=\(\)=>\{/);
+  assert.doesNotMatch(patched, /const visibility=\(\)=>\{/);
+  assert.doesNotMatch(patched, /addEventListener\(`blur`/);
+  assert.doesNotMatch(patched, /addEventListener\(`visibilitychange`,visibility\)/);
   // Escape still cancels, and leaving the page mid-take warns instead of losing it.
   assert.ok(patched.includes('window.addEventListener("beforeunload", warn);'));
   assert.ok(patched.includes('window.removeEventListener("beforeunload", warn);'));
-  assert.ok(patched.includes('document.addEventListener("keydown", escape);'));
+  assert.ok(patched.includes('document.addEventListener(`keydown`,escape);'));
   assert.ok(patched.includes('if (current.current?.phase === "recording") event.preventDefault();'));
 });
 
@@ -48,8 +48,8 @@ test('the take is re-sent instead of being recorded again after a failure', () =
   const patched = patchSource(fixture);
   // One call site, now routed through the retry helper, still passing the same audio.
   assert.equal(patched.match(/await transcribeWithRetry\(transcribe, \{/g)?.length, 1);
-  assert.doesNotMatch(patched, /const result = await transcribe\(\{/);
-  assert.ok(patched.includes('audioBase64: audioBase64(audio),'));
+  assert.doesNotMatch(patched, /const result=await transcribe\(\{/);
+  assert.ok(patched.includes('audioBase64:audioBase64(audio),'));
   assert.ok(patched.includes('async function transcribeWithRetry('));
 });
 
@@ -61,17 +61,17 @@ test('the patch is idempotent and fails closed on upstream drift', () => {
   assert.throws(() => patchSource('different upstream'), /source drift/);
   // A release that moves the visibility cancellation into the blur handler is a
   // shape this patch cannot assert anything about, so it has to fail the build.
-  const moved = fixture.replace(/const blur = \(\) => \{\n\t+if \(current\.current\?\.phase === "recording"\) cancel\(\);\n\t+\};/, '');
+  const moved = fixture.replace('const blur=()=>{if(current.current?.phase===`recording`)cancel()};', '');
   assert.throws(() => patchSource(moved), /source drift/);
-  const renamed = fixture.replace('const result = await transcribe({', 'const result = await speech.transcribe({');
+  const renamed = fixture.replace('const result=await transcribe({', 'const result=await speech.transcribe({');
   assert.throws(() => patchSource(renamed), /source drift/);
-  const lostCleanup = fixture.replace('\t\t\t\t\twindow.removeEventListener("blur", blur);\n\t\t\t\t\tdocument.removeEventListener("visibilitychange", visibility);\n', '');
+  const lostCleanup = fixture.replace('window.removeEventListener(`blur`,blur);document.removeEventListener(`visibilitychange`,visibility);', '');
   assert.throws(() => patchSource(lostCleanup), /source drift/);
 });
 
 test('the settings device preview keeps releasing its preview microphone', () => {
   verifyPreviewUntouched(patchSource(fixture));
-  const stripped = fixture.replace('\t\t\t\tconst hidden = () => {\n\t\t\t\t\tif (document.hidden) {', '\t\t\t\tconst hidden = () => {');
+  const stripped = fixture.replace('const hidden=()=>{if(document.hidden){', 'const hidden=()=>{');
   assert.throws(() => verifyPreviewUntouched(stripped), /visibility handler moved/);
 });
 
@@ -157,5 +157,5 @@ test('the pinned upstream version is what the anchors were read from', async () 
     'utf8',
   );
   assert.match(license, /MIT License/);
-  assert.match(fixture, /async function disposeRecording\(capture\) \{/);
+  assert.match(fixture, /async function disposeRecording\(capture\)\{/);
 });

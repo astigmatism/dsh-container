@@ -111,7 +111,7 @@ grep -Fq 'node /opt/dsh-build/patch-dsh-voice-background.mjs --check' "$project_
   || fail "the image build does not verify the background dictation patch was applied"
 grep -Fq '/opt/dsh-build/patch-dsh-voice-background.mjs --check' "$project_dir/scripts/check.sh" \
   || fail "the check suite does not verify the background dictation patch in the built image"
-grep -Fq 'const blur = () => {' "$project_dir/scripts/patch-dsh-voice-background.mjs" \
+grep -Fq 'const blur=()=>{' "$project_dir/scripts/patch-dsh-voice-background.mjs" \
   || fail "the patch no longer pins the upstream focus-loss cancellation"
 grep -Fq 'transcribeWithRetry' "$project_dir/scripts/patch-dsh-voice-background.mjs" \
   || fail "the patch no longer re-sends a failed take"

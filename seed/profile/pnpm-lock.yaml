@@ -34,8 +34,8 @@ importers:
         specifier: 0.92.0
         version: 0.92.0(@deepseek-ai/cordis@4.1.0)(@deepseek-ai/schemastery@3.19.0)
       dsh-ego-browser:
-        specifier: https://codeload.github.com/Fisfzy/dsh-ego-browser/tar.gz/dfde57221443bdade5e0cbee7c773a6839ffe560
-        version: https://codeload.github.com/Fisfzy/dsh-ego-browser/tar.gz/dfde57221443bdade5e0cbee7c773a6839ffe560
+        specifier: https://codeload.github.com/omdsh-dev/dsh-ego-browser/tar.gz/dfde57221443bdade5e0cbee7c773a6839ffe560
+        version: https://codeload.github.com/omdsh-dev/dsh-ego-browser/tar.gz/dfde57221443bdade5e0cbee7c773a6839ffe560
       dsh-favicon-status:
         specifier: 0.1.0-rc.9
         version: 0.1.0-rc.9(@deepseek-ai/cordis@4.1.0)
@@ -612,8 +612,8 @@ packages:
       react-dom:
         optional: true
 
-  dsh-ego-browser@https://codeload.github.com/Fisfzy/dsh-ego-browser/tar.gz/dfde57221443bdade5e0cbee7c773a6839ffe560:
-    resolution: {gitHosted: true, integrity: sha512-JKUfbhVTTunSQ+xEltP3RWbf7F97gNLHbk8PmOT9Aabpm0IhCJyXT4VpkeWWwe16CFesUq72cKdZfZjIHSdNFw==, tarball: https://codeload.github.com/Fisfzy/dsh-ego-browser/tar.gz/dfde57221443bdade5e0cbee7c773a6839ffe560}
+  dsh-ego-browser@https://codeload.github.com/omdsh-dev/dsh-ego-browser/tar.gz/dfde57221443bdade5e0cbee7c773a6839ffe560:
+    resolution: {gitHosted: true, integrity: sha512-JKUfbhVTTunSQ+xEltP3RWbf7F97gNLHbk8PmOT9Aabpm0IhCJyXT4VpkeWWwe16CFesUq72cKdZfZjIHSdNFw==, tarball: https://codeload.github.com/omdsh-dev/dsh-ego-browser/tar.gz/dfde57221443bdade5e0cbee7c773a6839ffe560}
     version: 0.8.6
     engines: {node: '>=22'}
     peerDependencies:
@@ -1632,7 +1632,7 @@ snapshots:
       '@deepseek-ai/schemastery': 3.19.0
       zod: 4.6.7
 
-  dsh-ego-browser@https://codeload.github.com/Fisfzy/dsh-ego-browser/tar.gz/dfde57221443bdade5e0cbee7c773a6839ffe560:
+  dsh-ego-browser@https://codeload.github.com/omdsh-dev/dsh-ego-browser/tar.gz/dfde57221443bdade5e0cbee7c773a6839ffe560:
     dependencies:
       '@deepseek-ai/schemastery': 3.19.0
       schemastery: 3.18.0

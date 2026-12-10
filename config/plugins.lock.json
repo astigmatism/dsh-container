@@ -19,7 +19,7 @@
   },
   "sourceHeads": {
     "@zoytown/dsh-token": "https://github.com/zoyluoblue/deepseek-harness-token@8b75452985fc47bdc00b914053cf4c5c1cbe4898",
-    "dsh-ego-browser": "https://github.com/Fisfzy/dsh-ego-browser@dfde57221443bdade5e0cbee7c773a6839ffe560"
+    "dsh-ego-browser": "https://github.com/omdsh-dev/dsh-ego-browser@dfde57221443bdade5e0cbee7c773a6839ffe560"
   },
   "policies": {
     "@zoytown/dsh-token": {

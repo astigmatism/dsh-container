@@ -113,7 +113,7 @@ refuses a take that does not survive.
 | `dsh-favicon-status` | <https://www.npmjs.com/package/dsh-favicon-status> |
 | `dsh-loop-detector` | <https://www.npmjs.com/package/dsh-loop-detector> |
 | `dsh-plugin-task-notification` | <https://github.com/Cocowwy/dsh-plugin-task-notification> |
-| `dsh-ego-browser` | <https://github.com/Fisfzy/dsh-ego-browser> (commit-pinned fork source) |
+| `dsh-ego-browser` | <https://github.com/omdsh-dev/dsh-ego-browser> (commit-pinned fork source) |
 | `@zoytown/dsh-token` | <https://github.com/zoyluoblue/deepseek-harness-token> |
 
 npm-pinned plugins install at the exact version in `seed/profile/package.json`;

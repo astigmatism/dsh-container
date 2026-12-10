@@ -275,7 +275,7 @@ test('main refuses a chunk index.html does not load, or another release', async 
   const drifted = await fakeFrontend({ version: '9.9.9' });
   try {
     await assert.rejects(main([orphan]), /index.html loads vendor-other\.js/);
-    await assert.rejects(main([drifted]), /expected 0\.2\.2-rc\.1, got 9\.9\.9/);
+    await assert.rejects(main([drifted]), /expected 0\.2\.2-rc\.5, got 9\.9\.9/);
   } finally {
     await rm(orphan, { recursive: true, force: true });
     await rm(drifted, { recursive: true, force: true });

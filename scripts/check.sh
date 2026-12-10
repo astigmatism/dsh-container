@@ -275,7 +275,7 @@ if [ "$build" -eq 1 ]; then
     exit 0
   fi
 
-  [ "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' "$harness_image")" = 0.2.2-rc.1 ] || {
+  [ "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' "$harness_image")" = 0.2.2-rc.5 ] || {
     echo "Built image has the wrong Harness version label." >&2
     exit 1
   }
@@ -285,7 +285,7 @@ if [ "$build" -eq 1 ]; then
   }
   stage "built image inventory and shipped-bundle markers"
   docker run --rm --network none --read-only --entrypoint node "$harness_image" \
-    -e 'const version = require("/usr/local/lib/node_modules/@deepseek-ai/dsh/package.json").version; if (version !== "0.2.2-rc.1") process.exit(1)'
+    -e 'const version = require("/usr/local/lib/node_modules/@deepseek-ai/dsh/package.json").version; if (version !== "0.2.2-rc.5") process.exit(1)'
   docker run --rm --network none --read-only --entrypoint docker "$harness_image" buildx version
   docker run --rm --network none --read-only --entrypoint node "$harness_image" \
     /opt/dsh-build/patch-dsh-file-previews.mjs --check
@@ -366,14 +366,14 @@ if [ "$build" -eq 1 ]; then
         // alpha.5 refactored the turn-error routing predicate to read the reason
         // kind once; the aborted/interrupted/error seat the cancellation patch
         // projects into is unchanged.
-        "reason === \"aborted\" || reason === \"interrupted\" || reason === \"error\"",
+        "reason===`aborted`||reason===`interrupted`||reason===`error`",
         "failure.cancellation === void 0 ? {} : { cancellation: failure.cancellation }",
-        "Stopped by safety hook",
+        "Stopped by security hook",
         "dsh-native-file-opening-v2",
-        "const FILE_ADDRESS_PREFIX = \"dsh-resource://file/\";",
-        // 0.2.2-rc.1 resolves the workspace path before building the resource
+        "const FILE_ADDRESS_PREFIX=`dsh-resource://file/`;",
+        // 0.2.2-rc.5 resolves the workspace path before building the resource
         // address; the file still opens in the sidebar, never on the Host.
-        "const url = fileAddressFor(sessionId, cwd, resolveWorkspacePath(",
+        "const url=fileAddressFor(sessionId,cwd,resolveWorkspacePath(",
         "ctx.sidebarRight.openResource(url)",
       ]],
       ["deliverables", deliverables, [
@@ -384,7 +384,7 @@ if [ "$build" -eq 1 ]; then
         // signature is asserted up to the parameters the container relies on:
         // 0.2.2 appended a trigger-props parameter, and a trailing-parameter
         // addition is not the loss of the opener this marker exists to prove.
-        "function producedFileMentions(paths, openFile, label, operations = []",
+        "function producedFileMentions(paths,openFile,label,operations=[]",
         "owner.openFile",
         "verified Deliverables gates open actions on server-reported Host desktop metadata.",
       ]],

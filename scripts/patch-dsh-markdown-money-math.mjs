@@ -49,7 +49,7 @@ import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const MARKER = 'dsh-container-money-safe-math-v1';
-export const FRONTEND_VERSION = '0.2.2-rc.1';
+export const FRONTEND_VERSION = '0.2.2-rc.5';
 
 /** The shipped extension factory, verbatim, and its guarded replacement. */
 export const MATH_EXTENSION_FACTORY

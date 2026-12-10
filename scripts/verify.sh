@@ -335,14 +335,14 @@ if ! compose exec -T harness node --input-type=module -e '
   for (const marker of [
     "dsh-cancellation-presentation-v2",
     "dsh-step-progress-status-v2",
-    "event.data.reason.kind === \"error\" || event.data.reason.kind === \"aborted\"",
+    "event.data.reason.kind===`error`||event.type===`llm/retry`",
     "failure.cancellation === void 0 ? {} : { cancellation: failure.cancellation }",
     "Stopped by user",
     "The session or transport lifecycle ended before this turn completed.",
     "hasInterruptionEvidence(blocks)",
     "dsh-native-file-opening-v2",
-    "const FILE_ADDRESS_PREFIX = \"dsh-resource://file/\";",
-    "const url = fileAddressFor(sessionId, cwd, path);",
+    "const FILE_ADDRESS_PREFIX=`dsh-resource://file/`;",
+    "const url=fileAddressFor(sessionId,cwd,resolveWorkspacePath(",
     "ctx.sidebarRight.openResource(url)",
   ]) {
     if (!source.includes(marker)) throw new Error(`deployed conversation browser module is missing ${marker}`);
@@ -356,9 +356,9 @@ if ! compose exec -T harness node --input-type=module -e '
     // the in-app resource opener of the chat view; the legacy
     // owner/opener branches no longer exist, and the patch verifies
     // them upstream.
-    "function producedFileMentions(paths, openFile, label)",
+    "function producedFileMentions(paths,openFile,label,operations=[]",
     "owner.openFile",
-    "verified produced-file actions use the chat resource opener",
+    "verified Deliverables gates open actions on server-reported Host desktop metadata.",
   ]) {
     if (!deliverables.includes(marker)) throw new Error(`deployed deliverables browser module is missing ${marker}`);
   }
@@ -481,4 +481,4 @@ if ! compose ps; then
   echo "Docker Compose could not report the verified deployment." >&2
   exit "$docker_compose_exit"
 fi
-echo "Verified DSH 0.2.2-rc.1, persisted runtime settings, canonical plugins, authenticated HTTPS gateway, and Ollama router reachability."
+echo "Verified DSH 0.2.2-rc.5, persisted runtime settings, canonical plugins, authenticated HTTPS gateway, and Ollama router reachability."

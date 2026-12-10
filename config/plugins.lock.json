@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-10 (Harness 0.2.2-rc.5; the runtime and the compatible profile plugins raised with the release; the custom Whisper recognizer and the patched voice-input client carry over unchanged; Better Sidebar and ego-browser held at their qualified pins; Favicon Status held at 0.1.0-rc.8 because 0.1.0-rc.9 injects a uiSession.sessionStatus provision the rc.5 runtime does not register, so its browser plugin never activates)",
+  "capturedAt": "2026-12-10 (Harness 0.2.2-rc.5; the runtime and the compatible profile plugins raised with the release; the custom Whisper recognizer and the patched voice-input client carry over unchanged; Better Sidebar held at its qualified pin; ego-browser raised to 0.9.11 with the container adapter re-anchored to it; Favicon Status held at 0.1.0-rc.8 because 0.1.0-rc.9 injects a uiSession.sessionStatus provision the rc.5 runtime does not register, so its browser plugin never activates)",
   "dsh": "0.2.2-rc.5 (dsh-v0.2.2-rc.5; 9c2670d3bce5275e0d1610272958121af87787bb)",
   "profile": "web",
   "plugins": {
@@ -15,11 +15,11 @@
     "dsh-speech-whisper": "0.1.0 (local)",
     "dsh-ui-appearance": "0.1.32 (settings icon verification; dark-mode dialog fix)",
     "dsh-better-sidebar": "0.26.1",
-    "dsh-ego-browser": "0.8.6 (container adapter v1)"
+    "dsh-ego-browser": "0.9.11 (container adapter v1)"
   },
   "sourceHeads": {
     "@zoytown/dsh-token": "https://github.com/zoyluoblue/deepseek-harness-token@8b75452985fc47bdc00b914053cf4c5c1cbe4898",
-    "dsh-ego-browser": "https://github.com/omdsh-dev/dsh-ego-browser@dfde57221443bdade5e0cbee7c773a6839ffe560"
+    "dsh-ego-browser": "https://github.com/omdsh-dev/dsh-ego-browser@18068f95dc8acab1bc7489b76c201f6147c58a49"
   },
   "policies": {
     "@zoytown/dsh-token": {

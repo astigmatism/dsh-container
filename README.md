@@ -82,7 +82,7 @@ The locked web profile contains these thirteen plugins:
    deployment's own faster-whisper recognizer; it registers provider
    `whisper-lan` as the profile's default speech-to-text provider
 5. `dsh-loop-detector` 1.0.0 with the captured local patch
-6. `dsh-ego-browser` 0.8.6 at `dfde57221443bdade5e0cbee7c773a6839ffe560`,
+6. `dsh-ego-browser` 0.9.11 at `18068f95dc8acab1bc7489b76c201f6147c58a49`,
    with the container adapter for conversation workspaces, persistent shared
    logins, native screenshot attachments and authenticated browser controls
 7. `dsh-plugin-task-notification` 0.2.1 at commit

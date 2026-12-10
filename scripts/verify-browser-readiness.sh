@@ -28,8 +28,8 @@ command -v docker >/dev/null 2>&1 || {
 }
 
 inventory=$(docker exec "$container" dsh plugin --profile web list)
-printf '%s\n' "$inventory" | grep -Fq 'dsh-ego-browser@0.8.6' || {
-  echo "The pinned dsh-ego-browser@0.8.6 plugin is not installed." >&2
+printf '%s\n' "$inventory" | grep -Fq 'dsh-ego-browser@0.9.11' || {
+  echo "The pinned dsh-ego-browser@0.9.11 plugin is not installed." >&2
   exit 1
 }
 

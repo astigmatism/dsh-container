@@ -18,7 +18,7 @@
     "dsh-session-pin": "0.7.21",
     "dsh-ui-appearance": "0.1.32",
     "dsh-container-profile": "link:./managed",
-    "dsh-ego-browser": "https://codeload.github.com/omdsh-dev/dsh-ego-browser/tar.gz/dfde57221443bdade5e0cbee7c773a6839ffe560",
+    "dsh-ego-browser": "https://codeload.github.com/omdsh-dev/dsh-ego-browser/tar.gz/18068f95dc8acab1bc7489b76c201f6147c58a49",
     "playwright-core": "1.56.1"
   },
   "dsh": {

@@ -212,7 +212,7 @@ RUN cd /opt/dsh-seed/profiles/web \
     && dsh --profile web --dump-config | grep -Fq 'name: dsh-follow-up-suggestions' \
     && grep -Fq 'dsh-loop-detector@1.0.0' /opt/dsh-seed/plugin-inventory.txt \
     && grep -Fq 'dsh-plugin-task-notification@0.2.1' /opt/dsh-seed/plugin-inventory.txt \
-    && grep -Fq 'dsh-ego-browser@0.8.6' /opt/dsh-seed/plugin-inventory.txt \
+    && grep -Fq 'dsh-ego-browser@0.9.11' /opt/dsh-seed/plugin-inventory.txt \
     && grep -Fq 'dsh-ego-container-v1' node_modules/dsh-ego-browser/lib/index.js \
     && grep -Fq 'dsh-session-pin@0.7.21' /opt/dsh-seed/plugin-inventory.txt \
     && grep -Fq 'dsh-speech-whisper@link:' /opt/dsh-seed/plugin-inventory.txt \

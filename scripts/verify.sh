@@ -137,7 +137,7 @@ for expected in \
   'dsh-loop-detector@1.0.0' \
   'dsh-plugin-task-notification@0.2.1' \
   'dsh-portal-wallpapers@link:' \
-  'dsh-ego-browser@0.8.6' \
+  'dsh-ego-browser@0.9.11' \
   'dsh-session-pin@0.7.21' \
   'dsh-speech-whisper@link:' \
   'dsh-ui-appearance@0.1.32'

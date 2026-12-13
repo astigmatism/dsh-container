@@ -172,10 +172,22 @@ try {
   const trigger = page.getByRole('button', { name: /^Select model/ });
   await clickVerificationTarget(page, trigger);
   await clickVerificationTarget(page, page.getByRole('menuitem', { name: /^Model/ }));
+  // The router contract takes a published title verbatim and never renames to
+  // break a tie, so two models may publish one title and one title may address
+  // more than one picker option. Require exactly one option per model published
+  // under that title, and check the availability of every option carrying it.
+  const titles = new Map();
   for (const row of expected) {
-    const option = page.getByRole('menuitemradio', { name: row.name, exact: true });
-    await option.waitFor();
-    assert.equal(await option.isDisabled(), !row.available);
+    if (!titles.has(row.name)) titles.set(row.name, []);
+    titles.get(row.name).push(row);
+  }
+  for (const [name, rows] of titles) {
+    const options = page.getByRole('menuitemradio', { name, exact: true });
+    await options.first().waitFor();
+    const rendered = await options.all();
+    assert.equal(rendered.length, rows.length, `one picker option per model published as "${name}"`);
+    const disabled = (await Promise.all(rendered.map(option => option.isDisabled()))).sort();
+    assert.deepEqual(disabled, rows.map(row => !row.available).sort(), `"${name}" picker availability`);
   }
   const extraNames = extras.flatMap(extra => catalog.groups.find(group => group.id === extra.provider).models.map(model => model.name));
   if (extraNames.length) {

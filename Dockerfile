@@ -68,6 +68,7 @@ COPY scripts/patch-dsh-llm-pi-ai.mjs /opt/dsh-build/patch-dsh-llm-pi-ai.mjs
 COPY scripts/patch-dsh-preset-policy.mjs /opt/dsh-build/patch-dsh-preset-policy.mjs
 COPY scripts/patch-dsh-session-pin.mjs /opt/dsh-build/patch-dsh-session-pin.mjs
 COPY scripts/patch-dsh-appearance.mjs /opt/dsh-build/patch-dsh-appearance.mjs
+COPY scripts/patch-dsh-appearance-presets.mjs /opt/dsh-build/patch-dsh-appearance-presets.mjs
 COPY scripts/patch-unrestricted-policy.mjs /opt/dsh-build/patch-unrestricted-policy.mjs
 COPY scripts/verify-unrestricted-wire.mjs /opt/dsh-build/verify-unrestricted-wire.mjs
 COPY scripts/verify-router-client-wire.mjs /opt/dsh-build/verify-router-client-wire.mjs
@@ -193,6 +194,8 @@ RUN cd /opt/dsh-seed/profiles/web \
     && node /opt/dsh-build/patch-dsh-preset-policy.mjs \
     && node /opt/dsh-build/patch-dsh-session-pin.mjs \
     && node /opt/dsh-build/patch-dsh-appearance.mjs \
+    && node /opt/dsh-build/patch-dsh-appearance-presets.mjs \
+    && node /opt/dsh-build/patch-dsh-appearance-presets.mjs --check \
     && node /opt/dsh-build/patch-dsh-file-previews.mjs \
     && node /opt/dsh-build/patch-dsh-sidebar-workspace.mjs \
     && node /opt/dsh-build/patch-dsh-token-session-format.mjs \
@@ -205,6 +208,7 @@ RUN cd /opt/dsh-seed/profiles/web \
     && dsh plugin --profile web list >/opt/dsh-seed/plugin-inventory.txt \
     && grep -Fq '@zoytown/dsh-token@0.1.3' /opt/dsh-seed/plugin-inventory.txt \
     && grep -Fq 'dsh-token-session-format-v3-compat-v1' node_modules/@zoytown/dsh-token/lib/index.js \
+    && grep -Fq 'dsh-container-spectrum-presets-v1' node_modules/dsh-ui-appearance/lib/client.js \
     && grep -Fq 'dsh-better-sidebar@0.26.1' /opt/dsh-seed/plugin-inventory.txt \
     && grep -Fq 'dsh-context@0.92.0' /opt/dsh-seed/plugin-inventory.txt \
     && grep -Fq 'dsh-favicon-status@0.1.0-rc.8' /opt/dsh-seed/plugin-inventory.txt \

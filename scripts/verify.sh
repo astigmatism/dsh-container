@@ -154,6 +154,15 @@ if ! compose exec -T harness node /opt/dsh-build/patch-dsh-file-previews.mjs \
   exit "$configuration_exit"
 fi
 
+# The Appearance bundle ships five dark and five light starter presets. The
+# repository extends both catalogs across the color spectrum; prove the live
+# runtime profile still carries the extension after a container re-sync.
+if ! compose exec -T harness node /opt/dsh-build/patch-dsh-appearance-presets.mjs \
+  --check --profile /data/dsh/profiles/web; then
+  echo "The deployed Spectrum appearance presets are missing." >&2
+  exit "$configuration_exit"
+fi
+
 # Prove the browser bundle the served index.html actually loads still refuses to
 # read two prices as one equation. The asset lives in the image layer, so an
 # out-of-tree restore or a container recreated from an older image shows up here

@@ -137,6 +137,7 @@ for expected in \
   'dsh-loop-detector@1.0.0' \
   'dsh-plugin-task-notification@0.2.1' \
   'dsh-portal-wallpapers@link:' \
+  'dsh-appearance-sync@link:' \
   'dsh-ego-browser@0.9.11' \
   'dsh-session-pin@0.7.21' \
   'dsh-speech-whisper@link:' \
@@ -264,6 +265,11 @@ fi
 
 if ! compose exec -T harness node /opt/dsh-build/verify-ego-routes.mjs; then
   echo "The deployed ego authenticated browser routes is not mounted." >&2
+  exit "$application_health_exit"
+fi
+
+if ! compose exec -T harness node /opt/dsh-build/verify-appearance-sync-routes.mjs; then
+  echo "The deployed appearance-sync routes are not mounted." >&2
   exit "$application_health_exit"
 fi
 

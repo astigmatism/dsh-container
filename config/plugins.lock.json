@@ -11,6 +11,7 @@
     "dsh-loop-detector": "1.0.0 (local patch)",
     "dsh-plugin-task-notification": "0.2.1 (commit f10cd6869b7a50e55780627a6d55bbb310fd59b4)",
     "dsh-portal-wallpapers": "0.1.0 (local, seed/profile/plugins; Service Portal wallpaper export)",
+    "dsh-appearance-sync": "0.1.0 (local, seed/profile/plugins; deployment-shared appearance sync)",
     "dsh-session-pin": "0.7.21 (session/workspace navigation patch)",
     "dsh-speech-whisper": "0.1.0 (local)",
     "dsh-ui-appearance": "0.1.32 (settings icon verification; dark-mode dialog fix; spectrum preset catalog extension)",

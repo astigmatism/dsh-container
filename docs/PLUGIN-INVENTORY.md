@@ -27,7 +27,7 @@ Everything below is the state at the Harness `0.2.2-rc.5` pin.
 | `dsh-favicon-status` | `0.1.0-rc.8`; `0.1.0-rc.9` is held — it injects a `uiSession.sessionStatus` provision the rc.5 runtime does not register, so its browser plugin never activates | Favicon shows working/waiting/done so a background tab is readable | unpatched |
 | `dsh-better-sidebar` | `0.26.1`; `0.30.1` is held — see the upgrade record | Sidebar workspaces, file previews, and the sidebar terminal | `patch-dsh-file-previews.mjs`, `patch-dsh-sidebar-workspace.mjs` (workspace fence), `verify-sidebar-terminal.mjs` |
 | `dsh-ego-browser` | tag `v0.9.11`, commit `18068f95dc8acab1bc7489b76c201f6147c58a49`; the retry landed — see the upgrade record | The agent's own browser, driven headless through the Sidebar tab | `patch-dsh-ego-browser.mjs` + `plugin/dsh-ego-adapter`: container browser state, conversation scoping, image and transport adapters; desktop window/cookie-import affordances disabled |
-| `dsh-container-profile` | local, `seed/profile/managed` | This fork's own cordis patch bundle: the only place the profile's non-bundle wiring lives | mounts the four plugins below |
+| `dsh-container-profile` | local, `seed/profile/managed` | This fork's own cordis patch bundle: the only place the profile's non-bundle wiring lives | mounts the six plugins below |
 
 ## Mounted through the profile patch, not the bundle list
 
@@ -37,6 +37,8 @@ Everything below is the state at the Harness `0.2.2-rc.5` pin.
 | `dsh-web-search-free.js` | `seed/plugins/`, served from `/opt/dsh-seed/.dsh-plugins` | Free web search provider (DuckDuckGo with Bing fallback) so search needs no API key |
 | `dsh-router-model-discovery.js` | `seed/plugins/` | Discovers models from the local LLM router's capabilities document |
 | `dsh-follow-up-suggestions` | local, `seed/profile/plugins/dsh-follow-up-suggestions` | Next-message suggestions placed in the composer for editing |
+| `dsh-portal-wallpapers` | local, `seed/profile/plugins/dsh-portal-wallpapers` | Receives wallpapers sent from the Service Portal through the host's same-origin routes and applies them through the Appearance plugin's own storage |
+| `dsh-appearance-sync` | local, `seed/profile/plugins/dsh-appearance-sync` | Makes the appearance a property of the deployment: the shared settings record in the `appearance_sync` storage domain, background bytes under `data/dsh/appearance-sync-media/`, browser halves bridging `dsh-ui-appearance`'s storage; `scripts/verify-appearance-sync-routes.mjs` gates the routes |
 
 ## Installed but deliberately inactive
 

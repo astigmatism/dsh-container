@@ -63,6 +63,10 @@ case "${1:-}" in
     # Service Portal wallpaper hand-off (plugin dsh-portal-wallpapers): host
     # routes against a faked portal, browser half against a faked browser.
     node --test "$project_dir/tests/portal-wallpapers.test.mjs"
+    # Deployment-shared appearance (plugin dsh-appearance-sync): host routes,
+    # CAS semantics, and media collection against a faked storage domain; the
+    # browser half against a faked browser.
+    node --test "$project_dir/tests/appearance-sync.test.mjs"
     # Voice input: the Whisper recognizer's transport against a faked speech
     # service, and the one-time bundle substitution that retires the old
     # microphone without ever fighting an operator's later choice.
@@ -174,6 +178,8 @@ docker run --rm --network none --read-only --tmpfs /tmp \
     node --input-type=module --check < seed/profile/plugins/dsh-follow-up-suggestions/suggestions.js
     node --check seed/profile/plugins/dsh-portal-wallpapers/client.js
     node --input-type=module --check < seed/profile/plugins/dsh-portal-wallpapers/index.js
+    node --check seed/profile/plugins/dsh-appearance-sync/client.js
+    node --input-type=module --check < seed/profile/plugins/dsh-appearance-sync/index.js
     node --check seed/plugins/dsh-web-search-free.js
     node --input-type=module --check < seed/plugins/dsh-router-model-discovery.js
     node --check scripts/patch-dsh-resident-availability.mjs
@@ -209,6 +215,7 @@ docker run --rm --network none --read-only --tmpfs /tmp \
     node --check tests/dsh-native-shell-lifecycle.mjs
     node --check scripts/verify-dsh-token-policy.mjs
     node --check scripts/verify-ego-routes.mjs
+    node --check scripts/verify-appearance-sync-routes.mjs
     node --check scripts/qualify-dsh-read-schema.mjs
     node --check scripts/patch-dsh-progress-status.mjs
     node --check scripts/patch-dsh-cancellation-presentation.mjs
@@ -336,6 +343,7 @@ if [ "$build" -eq 1 ]; then
     'dsh-loop-detector@1.0.0' \
     'dsh-plugin-task-notification@0.2.1' \
     'dsh-portal-wallpapers@link:' \
+    'dsh-appearance-sync@link:' \
     'dsh-ego-browser@0.9.11' \
     'dsh-session-pin@0.7.21' \
     'dsh-speech-whisper@link:' \

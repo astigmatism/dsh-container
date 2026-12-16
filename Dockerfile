@@ -90,6 +90,7 @@ COPY scripts/verify-dsh-context-compaction.mjs /opt/dsh-build/verify-dsh-context
 COPY scripts/verify-dsh-semantic-progress.mjs /opt/dsh-build/verify-dsh-semantic-progress.mjs
 COPY scripts/verify-dsh-token-policy.mjs /opt/dsh-build/verify-dsh-token-policy.mjs
 COPY scripts/verify-ego-routes.mjs /opt/dsh-build/verify-ego-routes.mjs
+COPY scripts/verify-appearance-sync-routes.mjs /opt/dsh-build/verify-appearance-sync-routes.mjs
 COPY scripts/verify-dsh-playwright-stream.mjs /opt/dsh-build/verify-dsh-playwright-stream.mjs
 COPY scripts/patch-dsh-progress-status.mjs /opt/dsh-build/patch-dsh-progress-status.mjs
 COPY scripts/patch-dsh-cancellation-presentation.mjs /opt/dsh-build/patch-dsh-cancellation-presentation.mjs
@@ -224,6 +225,9 @@ RUN cd /opt/dsh-seed/profiles/web \
     && dsh --profile web --dump-config | grep -Fq 'defaultProvider: whisper-lan' \
     && dsh --profile web --dump-config | grep -Fq '@deepseek-ai/dsh-experimental-client-ui-voice-input' \
     && dsh --profile web --dump-config | grep -Fq 'maxDurationSeconds: 300' \
+    && grep -Fq 'dsh-appearance-sync@link:' /opt/dsh-seed/plugin-inventory.txt \
+    && dsh --profile web --dump-config | grep -Fq 'name: dsh-appearance-sync' \
+    && grep -Fq 'dsh-container-appearance-sync-v1' node_modules/dsh-appearance-sync/client.js \
     && grep -Fq 'dsh-ui-appearance@0.1.32' /opt/dsh-seed/plugin-inventory.txt \
     && mkdir -p /data \
     && ln -s /opt/dsh-local-speech /data/dsh-local-speech \

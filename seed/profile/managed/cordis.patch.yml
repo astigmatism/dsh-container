@@ -160,6 +160,18 @@
       config:
         portalBaseURL: ''
 
+# The appearance becomes a property of the deployment: dsh-ui-appearance keeps
+# its settings in the browser, so this plugin stores the shared record in the
+# durable storage domain (appearance_sync under data/dsh/storages/) and the
+# background bytes under data/dsh/appearance-sync-media/, and its browser half
+# moves state in and out of the appearance plugin's own storage. One shared
+# theme per deployment for everyone signed in; first arrival seeds, later
+# browsers adopt, and an unreachable host keeps the local theme. See
+# profiles/web/plugins/dsh-appearance-sync/README.md.
+- insert:
+    - id: appearance-sync
+      name: 'dsh-appearance-sync'
+
 # Voice input: the official bundle (@deepseek-ai/dsh-experimental-voice-input-bundle)
 # contributes the speech service, the local SenseVoice recognizer, the
 # authenticated speech Remote, and the composer microphone with its live

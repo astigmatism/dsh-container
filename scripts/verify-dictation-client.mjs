@@ -39,6 +39,8 @@ const { chromium } = require(`${profileRoot}/node_modules/playwright-core`);
 const errors = [];
 let browser;
 let closeBrowser;
+let context;
+let sessionId;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -65,13 +67,27 @@ const waveformState = page => page.evaluate(() => {
   return { row: true, waveform: true, moving, bars: lines.length, label: svg.getAttribute('aria-label') };
 });
 
+const base = `http://127.0.0.1:${port}`;
+// The microphone lives in the composer's activity slot, which the app renders
+// only inside an open Session, so open one through the same RPC surface the
+// browser uses instead of depending on whatever a person left open. Defined
+// outside the try so the finally block can retire the fixture session.
+const rpc = async (method, request) => {
+  const reply = await context.request.post(`${base}/api/${method}`, { data: {
+    type: 'client-request', rpcId: randomUUID(), method, payload: { args: { request } },
+  } });
+  const { result } = await reply.json();
+  if (!result?.ok) throw new Error(`${method} failed: ${result?.error?.message ?? `HTTP ${reply.status()}`}`);
+  return result.value;
+};
+
 try {
   const launched = await launchVerificationBrowser(chromium, {
     args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
   });
   browser = launched.browser;
   closeBrowser = launched.close;
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await context.grantPermissions(['microphone'], { origin: `http://127.0.0.1:${port}` });
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(`pageerror: ${error.message}`));
@@ -79,7 +95,6 @@ try {
     if (message.type() === 'error') errors.push(`console: ${message.text()}`);
   });
 
-  const base = `http://127.0.0.1:${port}`;
   // Collect the Session cookie through a plain request instead of loading the
   // app first: a browser load followed by a reload aborts the client's own
   // in-flight RPCs, and an aborted fetch is reported as a console error, which
@@ -87,20 +102,10 @@ try {
   const handshake = await context.request.get(`${base}/?token=${token}`);
   if (!handshake.ok()) throw new Error(`Harness login returned HTTP ${handshake.status()}`);
 
-  // The microphone lives in the composer's activity slot, which the app renders
-  // only inside an open Session, so open one through the same RPC surface the
-  // browser uses instead of depending on whatever a person left open.
-  const rpc = async (method, request) => {
-    const reply = await context.request.post(`${base}/api/${method}`, { data: {
-      type: 'client-request', rpcId: randomUUID(), method, payload: { args: { request } },
-    } });
-    const { result } = await reply.json();
-    if (!result?.ok) throw new Error(`${method} failed: ${result?.error?.message ?? `HTTP ${reply.status()}`}`);
-    return result.value;
-  };
   const title = `Dictation verification ${new Date().toISOString()}`;
   const { workspace } = await rpc('workspace/create', { path: process.env.HOME || process.cwd() });
-  const { sessionId } = await rpc('session/create', { workspaceId: workspace.workspaceId });
+  const createdSession = await rpc('session/create', { workspaceId: workspace.workspaceId });
+  sessionId = createdSession.sessionId;
   await rpc('session/prompt', { sessionId, requestId: randomUUID(), mode: 'queue',
     content: [{ type: 'text', text: 'Disposable dictation verification. Do not use tools.' }] });
   await rpc('session/cancel', { sessionId });
@@ -284,5 +289,14 @@ try {
   console.error(detail);
   process.exitCode = 1;
 } finally {
+  // Retire the disposable fixture session exactly like the resident-model
+  // verifier does. workspace/create reuses the person's existing $HOME
+  // workspace, so the workspace record must survive; only this run's session
+  // is archived, which keeps "Dictation verification …" rows out of the
+  // session list after every update.
+  if (sessionId) {
+    await rpc('session/cancel', { sessionId }).catch(() => {});
+    await rpc('workspace/archiveSession', { sessionId }).catch(() => {});
+  }
   await closeBrowser?.();
 }
